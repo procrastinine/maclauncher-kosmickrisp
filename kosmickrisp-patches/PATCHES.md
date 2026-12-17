@@ -4,6 +4,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [present-hdr10-and-hlg-swapchains-with-extended-dynamic-range](present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs) | correction | Present HDR10 and HLG swapchains with extended dynamic range | modifying |
 | [keep-the-line-sub-pixel-step-to-mesh-pipelines](keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs) | correction | Keep the line sub-pixel step to mesh pipelines | modifying |
 | [keep-geometry-mesh-varyings-within-the-metal-mesh-limit](keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs) | correction | Keep geometry mesh varyings within the Metal mesh limit | modifying |
 | [key-fragment-shaders-by-their-input-attachment-color-map](key-fragment-shaders-by-their-input-attachment-color-map.mjs) | correction | Key fragment shaders by their input attachment color map | modifying |

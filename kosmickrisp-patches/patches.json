@@ -30730,6 +30730,48 @@
           "dEQP-VK.rasterization.*"
         ]
       }
+    },
+    "present-hdr10-and-hlg-swapchains-with-extended-dynamic-range": {
+      "id": "present-hdr10-and-hlg-swapchains-with-extended-dynamic-range",
+      "kind": "correction",
+      "title": "Present HDR10 and HLG swapchains with extended dynamic range",
+      "module": "present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs",
+      "extensions": [
+        "VK_EXT_swapchain_colorspace",
+        "VK_EXT_hdr_metadata"
+      ],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan presentation",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/vulkan/wsi/wsi_common_metal_layer.m",
+        "docs/drivers/kosmickrisp/features.rst"
+      ],
+      "functions": [
+        "wsi_metal_layer_configure"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "swapchains with the HDR10 ST2084 or HDR10 HLG color space"
+        ],
+        "description": "The Metal layer enabled extended dynamic range only for float formats, so HDR10 (PQ) and HLG swapchains in 10-bit unorm formats were clipped to SDR by the compositor and looked washed out, although their layer color space was already ITU-R BT.2100 PQ or HLG. PQ and HLG swapchains now enable extended dynamic range in every format. An HLG swapchain sets the system's HLG metadata for tone mapping; a PQ swapchain keeps the metadata vkSetHdrMetadataEXT supplies, and a layer that leaves HLG drops the HLG metadata."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Mesa's Metal WSI enables extended dynamic range for PQ and HLG swapchains whatever their format."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
     }
   }
 }

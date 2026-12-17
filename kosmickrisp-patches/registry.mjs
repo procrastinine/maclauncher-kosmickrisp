@@ -646,6 +646,7 @@ const modules = [
   './key-fragment-shaders-by-their-input-attachment-color-map.mjs',
   './keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs',
   './keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs',
+  './present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));
