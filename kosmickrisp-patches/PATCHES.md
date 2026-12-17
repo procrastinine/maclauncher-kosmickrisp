@@ -4,6 +4,11 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [accumulate-visibility-results-across-render-encoders](accumulate-visibility-results-across-render-encoders.mjs) | correction | Accumulate visibility results across render encoders | modifying |
+| [pass-only-complete-indices-in-metal-draw-ranges](pass-only-complete-indices-in-metal-draw-ranges.mjs) | correction | Pass only complete indices in Metal draw ranges | modifying |
+| [include-the-render-area-offset-in-attachmentless-targets](include-the-render-area-offset-in-attachmentless-targets.mjs) | correction | Include the render-area offset in attachmentless render targets | modifying |
+| [trim-finished-msl-source-buffers](trim-finished-msl-source-buffers.mjs) | correction | Trim finished MSL source buffers | modifying |
+| [reject-graphics-pipelines-with-non-renderable-color-formats](reject-graphics-pipelines-with-non-renderable-color-formats.mjs) | correction | Reject graphics pipelines with a non-renderable color attachment format | modifying |
 | [give-independent-geometry-effects-one-ordinary-owner](give-independent-geometry-effects-one-ordinary-owner.mjs) | correction | Give independent geometry effects one ordinary invocation owner | modifying |
 | [bound-timestamp-batches-and-coalesce-adjacent-resolves](bound-timestamp-batches-and-coalesce-adjacent-resolves.mjs) | correction | Bound timestamp batches and coalesce adjacent resolves | modifying |
 | [escape-nir-source-object-indices-past-20-bits](escape-nir-source-object-indices-past-20-bits.mjs) | correction | Escape NIR source object indices past 20 bits | modifying |

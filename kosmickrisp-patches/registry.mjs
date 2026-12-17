@@ -633,6 +633,11 @@ const modules = [
   './give-independent-geometry-effects-one-ordinary-owner.mjs',
   './opaque-swapchain-composition.mjs',
   './late-temporal-scenes.mjs',
+  './accumulate-visibility-results-across-render-encoders.mjs',
+  './pass-only-complete-indices-in-metal-draw-ranges.mjs',
+  './include-the-render-area-offset-in-attachmentless-targets.mjs',
+  './trim-finished-msl-source-buffers.mjs',
+  './reject-graphics-pipelines-with-non-renderable-color-formats.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));

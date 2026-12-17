@@ -30199,6 +30199,193 @@
         "gpuFixtures": [],
         "ctsGroups": []
       }
+    },
+    "accumulate-visibility-results-across-render-encoders": {
+      "id": "accumulate-visibility-results-across-render-encoders",
+      "kind": "correction",
+      "title": "Accumulate visibility results across render encoders",
+      "module": "accumulate-visibility-results-across-render-encoders.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/bridge/mtl_render_state.m"
+      ],
+      "functions": [
+        "mtl_render_pass_descriptor_reuse",
+        "mtl_render_pass_descriptor_set_visibility_buffer"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "occlusion queries spanning render encoders"
+        ],
+        "description": "Render pass descriptors with a visibility result buffer use accumulate mode, so an occlusion query that spans several Metal render encoders sums their samples instead of keeping only the last encoder's count. Adapted from steamac patch 0124."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream accumulates visibility results across render encoders."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "pass-only-complete-indices-in-metal-draw-ranges": {
+      "id": "pass-only-complete-indices-in-metal-draw-ranges",
+      "kind": "correction",
+      "title": "Pass only complete indices in Metal draw ranges",
+      "module": "pass-only-complete-indices-in-metal-draw-ranges.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_cmd_draw.c"
+      ],
+      "functions": [
+        "kk_CmdBindIndexBuffer3KHR"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "indexed draws"
+        ],
+        "description": "Index buffer ranges passed to Metal are rounded down to a whole number of indices, so a bound size that ends inside an index never reaches Metal as a partial element. Adapted from steamac patch 0113."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream rounds Metal index buffer ranges down to complete indices."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "include-the-render-area-offset-in-attachmentless-targets": {
+      "id": "include-the-render-area-offset-in-attachmentless-targets",
+      "kind": "correction",
+      "title": "Include the render-area offset in attachmentless render targets",
+      "module": "include-the-render-area-offset-in-attachmentless-targets.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_cmd_draw.c"
+      ],
+      "functions": [
+        "kk_begin_rendering"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "rendering without attachments"
+        ],
+        "description": "Attachmentless render passes size the Metal render target to the render-area offset plus extent, because Metal validates scissors against absolute target bounds. Adapted from steamac patch 0123."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream sizes attachmentless render targets from the absolute render-area bounds."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "trim-finished-msl-source-buffers": {
+      "id": "trim-finished-msl-source-buffers",
+      "kind": "correction",
+      "title": "Trim finished MSL source buffers",
+      "module": "trim-finished-msl-source-buffers.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Shader compilation"
+      ],
+      "files": [
+        "src/kosmickrisp/compiler/nir_to_msl.c"
+      ],
+      "functions": [
+        "nir_to_msl"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "shader translation"
+        ],
+        "description": "Each successfully generated MSL source buffer is shrunk to its final length, releasing the unused growth capacity kept with every cached shader. Adapted from steamac patch 0108 by thorinf."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream releases unused MSL source buffer capacity after translation."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "reject-graphics-pipelines-with-non-renderable-color-formats": {
+      "id": "reject-graphics-pipelines-with-non-renderable-color-formats",
+      "kind": "correction",
+      "title": "Reject graphics pipelines with a non-renderable color attachment format",
+      "module": "reject-graphics-pipelines-with-non-renderable-color-formats.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan pipelines",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_shader.c"
+      ],
+      "functions": [
+        "kk_check_color_attachment_formats",
+        "kk_compile_shaders_native"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "graphics pipeline creation"
+        ],
+        "description": "Graphics pipeline creation returns VK_ERROR_INVALID_SHADER_NV when a color attachment format lacks COLOR_ATTACHMENT support, instead of letting Metal abort the process on render pipeline creation. Adapted from steamac patch 0101."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream rejects graphics pipelines whose color attachment formats Metal cannot render to."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
     }
   }
 }
