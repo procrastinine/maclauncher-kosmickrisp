@@ -39,10 +39,10 @@ kk_compile_shaders_native(`);
       `      native_pair[1] = native_fs ? nir_shader_clone(NULL, native_fs) :
          get_empty_nir(dev, MESA_SHADER_FRAGMENT, state, features);
       native_fragment_needs_finish = !native_fs || native_fs == fs_to_finish;`);
-    s = s.replace(`      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);
-      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);`,
-      `      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);
-      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);
+    s = s.replace(`      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);
+      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);`,
+      `      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);
+      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);
       /* This clone predates deferred fragment finishing. Use its original
        * descriptor layouts, and leave already-finished incoming IR alone. */
       if (native_fragment_needs_finish) {

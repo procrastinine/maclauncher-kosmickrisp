@@ -118,12 +118,12 @@ export function apply({base: sourceRoot, edits}) {
   c('vulkan/kk_physical_device.c', s => s
     .replace('   pdev->info.gpu_apple_family =', '   pdev->info.placement_sparse = mtl_device_supports_placement_sparse(pdev->mtl_dev_handle);\n   pdev->info.gpu_apple_family =')
     .replace('      .shaderResourceMinLod = true,', `      .shaderResourceMinLod = true,
-      .sparseBinding = pdev->info.placement_sparse,
-      .sparseResidencyBuffer = pdev->info.placement_sparse,
-      .sparseResidencyImage2D = pdev->info.placement_sparse,
-      .sparseResidencyImage3D = pdev->info.placement_sparse,
-      .sparseResidencyAliased = pdev->info.placement_sparse,
-      .shaderResourceResidency = pdev->info.placement_sparse,
+      .sparseBinding = info->placement_sparse,
+      .sparseResidencyBuffer = info->placement_sparse,
+      .sparseResidencyImage2D = info->placement_sparse,
+      .sparseResidencyImage3D = info->placement_sparse,
+      .sparseResidencyAliased = info->placement_sparse,
+      .shaderResourceResidency = info->placement_sparse,
 `)
     .replace('.sparseResidencyNonResidentStrict = false', '.sparseResidencyNonResidentStrict = pdev->info.placement_sparse')
     .replace('.sparseResidencyStandard2DBlockShape = false', '.sparseResidencyStandard2DBlockShape = pdev->info.placement_sparse')

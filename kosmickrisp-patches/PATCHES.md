@@ -22,19 +22,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 | [separate-fragment-helper-guards-from-the-indirect-spill](separate-fragment-helper-guards-from-the-indirect-spill.mjs) | correction | Separate fragment helper guards from the indirect spill workaround | modifying |
 | [retain-native-minimum-lod-eligibility-in-subresource-views](retain-native-minimum-lod-eligibility-in-subresource-views.mjs) | correction | Retain native minimum-LOD eligibility in subresource views | modifying |
 | [preserve-timestamp-queries-when-gpu-capture-is-requested](preserve-timestamp-queries-when-gpu-capture-is-requested.mjs) | correction | Preserve timestamp queries when GPU capture is requested | modifying |
-| [use-constant-address-space-for-load-global-constant](use-constant-address-space-for-load-global-constant.mjs) | correction | Use constant address space for load_global_constant_offset | modifying |
-| [support-new-m6-texel-buffer-formats](support-new-m6-texel-buffer-formats.mjs) | capability | Support new M6 texel buffer formats | modifying |
-| [support-native-vk-ext-image-view-min-lod](support-native-vk-ext-image-view-min-lod.mjs) | capability | Support native VK_EXT_image_view_min_lod on M6+ | modifying |
-| [work-around-compute-dispatch-spilling-issue-on-m1](work-around-compute-dispatch-spilling-issue-on-m1.mjs) | correction | Work around compute dispatch spilling issue on M1/2 | modifying |
-| [disable-kk-workaround-10-on-m3](disable-kk-workaround-10-on-m3.mjs) | correction | Disable KK_WORKAROUND_10 on M3+ | modifying |
-| [narrow-wa14-to-constant-sources](narrow-wa14-to-constant-sources.mjs) | correction | Narrow WA14 to constant sources | modifying |
-| [fix-disabling-all-workarounds](fix-disabling-all-workarounds.mjs) | correction | Fix disabling all workarounds | modifying |
-| [expose-linear-filtering-for-32bit-float-formats-if](expose-linear-filtering-for-32bit-float-formats-if.mjs) | capability | Expose linear filtering for 32bit float formats if supported | modifying |
-| [fix-input-attachment-view-creation-to-handle-base](fix-input-attachment-view-creation-to-handle-base.mjs) | correction | Fix input attachment view creation to handle base array/mip offsets | modifying |
-| [push-debug-utils-to-command-buffer-if-no](push-debug-utils-to-command-buffer-if-no.mjs) | correction | Push debug utils to command buffer if no encoder is active | modifying |
-| [add-command-buffer-debug-group-functions-to-bridge](add-command-buffer-debug-group-functions-to-bridge.mjs) | capability | Add command buffer debug group functions to bridge | modifying |
-| [allow-controling-xcode-captures-using-debug-utils](allow-controling-xcode-captures-using-debug-utils.mjs) | correction | Allow controling XCode captures using debug utils | modifying |
-| [align-index-buffers-to-4-bytes-on-macos](align-index-buffers-to-4-bytes-on-macos.mjs) | correction | Align index buffers to 4 bytes on macOS 26 | modifying |
+| [work-around-compute-dispatch-spilling-issue-on-m1](work-around-compute-dispatch-spilling-issue-on-m1.mjs) | correction | Keep workaround 19 in indirect geometry compute kernels | modifying |
 | [preserve-compressed-sparse-mip-data-through-canonical-pages](preserve-compressed-sparse-mip-data-through-canonical-pages.mjs) | correction | Preserve compressed sparse mip data through canonical pages | modifying |
 | [strip-unread-residency-checks-from-the-main-geometry](strip-unread-residency-checks-from-the-main-geometry.mjs) | correction | Strip unread residency checks from the main geometry program | modifying |
 | [publish-lazily-built-polygon-pipelines-with-acquire-ordering](publish-lazily-built-polygon-pipelines-with-acquire-ordering.mjs) | correction | Publish lazily built polygon pipelines with acquire ordering | modifying |
@@ -375,7 +363,6 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 | [batch-render-attachment-setup-and-unused-clear-work](batch-render-attachment-setup-and-unused-clear-work.mjs) | correction | Batch render attachment setup and unused clear work | modifying |
 | [trace-native-barrier-sequences-when-requested](trace-native-barrier-sequences-when-requested.mjs) | diagnostic | Add opt-in barrier events and native render-pass identities for mechanism diagnosis. Keep recording-frame labels distinct from GPU timings. | modifying |
 | [omit-implicit-derivative-preparation-from-compute-helpers](omit-implicit-derivative-preparation-from-compute-helpers.mjs) | correction | Omit implicit derivative preparation from compute helpers | modifying |
-| [destroy-queue-finish-barrier-after-all-workers-return](destroy-queue-finish-barrier-after-all-workers-return.mjs) | correction | Destroy queue finish barrier after all workers return | modifying |
 | [prioritize-caller-compiles-over-queued-compute-work](prioritize-caller-compiles-over-queued-compute-work.mjs) | correction | Use explicit Utility QoS for background operations and stop new background admissions across synchronous pipeline compilation. The no-background path avoids queue allocation, Objective-C lookup and locks. | modifying |
 | [construct-bounded-logical-vrs-cells-from-captured-primitive](construct-bounded-logical-vrs-cells-from-captured-primitive.mjs) | correction | Construct bounded logical VRS cells from captured primitive jobs | modifying |
 | [specialize-sampler-emulation-at-native-pipeline-use](specialize-sampler-emulation-at-native-pipeline-use.mjs) | correction | Specialize sampler emulation at native pipeline use | modifying |

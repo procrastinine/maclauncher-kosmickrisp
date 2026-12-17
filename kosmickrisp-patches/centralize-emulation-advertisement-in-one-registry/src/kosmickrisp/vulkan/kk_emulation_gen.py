@@ -33,7 +33,7 @@ def documentation(entries):
 
 def generate(entries, xml, beta):
     _, feature_structs, _ = get_feature_structs_from_xml([xml], beta)
-    _, property_structs, _ = get_property_structs_from_xml([xml], 'true' if beta else 'false')
+    _, property_structs, _ = get_property_structs_from_xml([xml], beta)
     fields = defaultdict(set)
     for struct in feature_structs:
         for extension in struct.reqs.extensions:
@@ -102,7 +102,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--registry', required=True)
     parser.add_argument('--xml')
-    parser.add_argument('--beta', default='false', choices=['true', 'false'])
+    parser.add_argument('--beta', action='store_true')
     parser.add_argument('--out')
     parser.add_argument('--docs')
     parser.add_argument('--check-docs', action='store_true')
@@ -118,7 +118,7 @@ def main():
     if args.out:
         if not args.xml:
             parser.error('--out requires --xml')
-        Path(args.out).write_text(generate(entries, args.xml, args.beta == 'true'))
+        Path(args.out).write_text(generate(entries, args.xml, args.beta))
 
 
 if __name__ == '__main__':

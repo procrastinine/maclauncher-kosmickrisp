@@ -286,8 +286,8 @@ export function nativePassthrough({edit}) {
        * descriptors until DCE. Remove those before lowering only new sysvals. */
       NIR_PASS(_, native_pair[0], nir_opt_dce);
       NIR_PASS(_, native_pair[0], kk_nir_lower_descriptors, vertex_robustness, 0, NULL);
-      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);
-      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL);
+      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);
+      nir_opt_varyings_bulk(native_pair, 2, true, UINT32_MAX, UINT32_MAX, nir_opts, NULL, NULL);
    }`)
     .replace('   const struct msl_compile_data *vs_data = polygon ? &vs->polygon[2 * polygon] : &vs->msl_data[vs_stage];',
       `   const struct msl_compile_data *vs_data = polygon ? &vs->polygon[2 * polygon] :

@@ -60,12 +60,12 @@ lower_call_data(nir_shader *shader, uint64_t *payload_size, uint64_t *attribute_
 {
    bool progress = false;
    NIR_PASS(_, shader, nir_lower_vars_to_explicit_types,
-      nir_var_shader_call_data | nir_var_ray_hit_attrib, glsl_get_natural_size_align_bytes);
-   nir_foreach_variable_with_modes(var, shader, nir_var_shader_call_data | nir_var_ray_hit_attrib) {
+      nir_var_shader_call_data_in | nir_var_ray_hit_attrib, glsl_get_natural_size_align_bytes);
+   nir_foreach_variable_with_modes(var, shader, nir_var_shader_call_data_in | nir_var_ray_hit_attrib) {
       unsigned size, alignment;
       glsl_get_natural_size_align_bytes(var->type, &size, &alignment);
       uint64_t end = (uint64_t)var->data.driver_location + size;
-      if (var->data.mode == nir_var_shader_call_data)
+      if (var->data.mode == nir_var_shader_call_data_in)
          *payload_size = MAX2(*payload_size, end);
       else
          *attribute_size = MAX2(*attribute_size, end);
@@ -77,9 +77,9 @@ lower_call_data(nir_shader *shader, uint64_t *payload_size, uint64_t *attribute_
          if (instr->type != nir_instr_type_deref)
             continue;
          nir_deref_instr *deref = nir_instr_as_deref(instr);
-         if (!nir_deref_mode_is_one_of(deref, nir_var_shader_call_data | nir_var_ray_hit_attrib))
+         if (!nir_deref_mode_is_one_of(deref, nir_var_shader_call_data_in | nir_var_ray_hit_attrib))
             continue;
-         bool payload = nir_deref_mode_is(deref, nir_var_shader_call_data);
+         bool payload = nir_deref_mode_is(deref, nir_var_shader_call_data_in);
          deref->modes = nir_var_mem_global;
          progress = true;
          if (deref->deref_type == nir_deref_type_var) {
@@ -268,7 +268,7 @@ bool
 kk_rt_shader_frame_fits(nir_shader *shader)
 {
    uint64_t bound=shader->scratch_size;
-   const nir_variable_mode modes=nir_var_function_temp|nir_var_shader_temp|nir_var_shader_call_data|nir_var_ray_hit_attrib;
+   const nir_variable_mode modes=nir_var_function_temp|nir_var_shader_temp|nir_var_shader_call_data_in|nir_var_shader_call_data_out|nir_var_ray_hit_attrib;
    nir_foreach_variable_with_modes(var,shader,modes){uint64_t size,align;
       if(!kk_rt_type_size(var->type,&size,&align)||size>UINT32_MAX-15||bound>UINT32_MAX-size-15)return false;bound+=size+15;
    }
@@ -314,9 +314,11 @@ kk_rt_split_shader_mode(nir_shader *shader, void *mem_ctx,
    /* Invocation-private arrays that survive a call must live in the same
     * explicit frame as common SSA spills, not fresh MSL local arrays. */
    NIR_PASS(_, shader, nir_lower_vars_to_explicit_types,
-      nir_var_function_temp | nir_var_shader_temp, glsl_get_natural_size_align_bytes);
+      nir_var_function_temp | nir_var_shader_temp | nir_var_shader_call_data_out,
+      glsl_get_natural_size_align_bytes);
    NIR_PASS(_, shader, nir_lower_explicit_io,
-      nir_var_function_temp | nir_var_shader_temp, nir_address_format_64bit_global);
+      nir_var_function_temp | nir_var_shader_temp | nir_var_shader_call_data_out,
+      nir_address_format_64bit_global);
    nir_shader_intrinsics_pass(shader, prepare_call, nir_metadata_none, internal ? parts : NULL);
    NIR_PASS(_, shader, nir_opt_dead_cf);
 

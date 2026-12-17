@@ -18060,12 +18060,12 @@
         "docs/drivers/kosmickrisp/features.rst",
         "src/kosmickrisp/bridge/mtl_device.h",
         "src/kosmickrisp/bridge/mtl_device.m",
-        "src/kosmickrisp/bridge/mtl_format.h",
         "src/kosmickrisp/bridge/stubs/mtl_device.c",
         "src/kosmickrisp/vulkan/kk_buffer_view.c",
         "src/kosmickrisp/vulkan/kk_physical_device.c",
         "src/kosmickrisp/vulkan/kk_physical_device.h",
-        "src/kosmickrisp/vulkan/kk_rgb32_texel.h"
+        "src/kosmickrisp/vulkan/kk_rgb32_texel.h",
+        "src/kosmickrisp/vulkan/kk_format.c"
       ],
       "functions": [
         "mtl_heap_buffer_size_and_align_with_length",
@@ -18107,15 +18107,7 @@
         "Resources and memory"
       ],
       "files": [
-        "docs/drivers/kosmickrisp/features.rst",
-        "src/kosmickrisp/bridge/mtl_device.h",
-        "src/kosmickrisp/bridge/mtl_device.m",
-        "src/kosmickrisp/bridge/stubs/mtl_device.c",
-        "src/kosmickrisp/vulkan/kk_buffer_view.c",
-        "src/kosmickrisp/vulkan/kk_format.h",
-        "src/kosmickrisp/vulkan/kk_image.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.h"
+        "docs/drivers/kosmickrisp/features.rst"
       ],
       "functions": [
         "mtl_device_supports_32bit_msaa",
@@ -18134,7 +18126,7 @@
           "Device features",
           "Resources and memory"
         ],
-        "description": "Report BC texture support from the cached Metal capability"
+        "description": "Describes BC capability and format reports following the device's supportsBCTextureCompression, which Mesa implements."
       },
       "upstream": {
         "retirementConditions": [
@@ -29579,7 +29571,7 @@
         "existingPaths": [
           "Vulkan driver"
         ],
-        "description": "Mark the new native RGB8/RGB16 texture-buffer formats explicitly as buffer only. An empty image-operation bitset also describes existing sample-only BGRA integer formats and does not mean that image sampling is unavailable. Preserve those capabilities while rejecting buffer-only formats as images."
+        "description": "Mark the native RGB8/RGB16 texture-buffer formats explicitly as buffer only. An empty image-operation bitset also describes existing sample-only BGRA integer formats and does not mean that image sampling is unavailable. Preserve those capabilities while rejecting buffer-only formats as images."
       },
       "upstream": {
         "retirementConditions": [
@@ -29718,8 +29710,7 @@
         "Vulkan driver"
       ],
       "files": [
-        "docs/drivers/kosmickrisp.rst",
-        "src/util/os_misc.c"
+        "docs/drivers/kosmickrisp.rst"
       ],
       "functions": [
         "os_get_available_system_memory"
@@ -29731,7 +29722,7 @@
           "Driver documentation",
           "Vulkan driver"
         ],
-        "description": "host_statistics64 counts pages of the kernel's page size. The Apple branch of os_get_available_system_memory multiplied those counts by the compile-time PAGE_SIZE, which is 4 KiB in x86_64 code. In an x86_64 process translated by Rosetta on a 16 KiB-page kernel it reported a quarter of the free memory, so KosmicKrisp's VK_EXT_memory_budget heap budget was a quarter of what the system could provide. Multiply by vm_kernel_page_size, a variable the system sets at process start, so the call adds no system call."
+        "description": "Documents available-memory reporting in kernel pages, which Mesa's os_get_available_system_memory implements."
       },
       "upstream": {
         "retirementConditions": [

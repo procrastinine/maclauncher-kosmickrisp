@@ -250,9 +250,9 @@ export function apply({edit, edits}) {
   edit('src/kosmickrisp/vulkan/kk_format.c', s => s.replace(
     '   // 64-bit formats\n', `   // Exact R64 storage uses RG32Uint backing and ulong shader elements.
    MTL_FMT(R64_UINT, R32G32_UINT, MTL_SWIZZLE_IDENTITY,
-      MTL_FMT_IMAGE64, MTL_FMT_TB_NONE, true),
+      MTL_FMT_IMAGE64, MTL_FMT_TB_NONE, true, 7),
    MTL_FMT(R64_SINT, R32G32_UINT, MTL_SWIZZLE_IDENTITY,
-      MTL_FMT_IMAGE64, MTL_FMT_TB_NONE, true),
+      MTL_FMT_IMAGE64, MTL_FMT_TB_NONE, true, 7),
 
    // 64-bit formats
 `));

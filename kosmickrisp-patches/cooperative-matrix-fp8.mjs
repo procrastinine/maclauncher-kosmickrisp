@@ -48,10 +48,10 @@ export function apply({edit, edits}) {
       '      .EXT_shader_float8 = true,')
     .replace('      .shaderFloat16 = true,',
       '      .shaderFloat16 = true,\n' +
-      '      .cooperativeMatrix = pdev->info.gpu_apple_family >= 7,\n' +
+      '      .cooperativeMatrix = info->gpu_apple_family >= 7,\n' +
       '      .cooperativeMatrixRobustBufferAccess = false,\n' +
       '      .shaderFloat8 = true,\n' +
-      '      .shaderFloat8CooperativeMatrix = pdev->info.gpu_apple_family >= 7,')
+      '      .shaderFloat8CooperativeMatrix = info->gpu_apple_family >= 7,')
     .replace('   *properties = (struct vk_properties){',
       '   *properties = (struct vk_properties){\n' +
       '      .cooperativeMatrixSupportedStages = VK_SHADER_STAGE_COMPUTE_BIT,')

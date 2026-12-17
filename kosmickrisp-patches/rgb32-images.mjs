@@ -86,11 +86,11 @@ const struct kk_va_format *kk_get_va_format(enum pipe_format format);`));
    // have a fourth, hidden component; sampled and storage reads supply one.
    MTL_FMT(R32G32B32_FLOAT, R32G32B32A32_FLOAT, MTL_SWIZZLE_RGB1,
            .bit_widths = 96, .filter = 1, .write = 1,
-           MTL_FMT_TB_NONE, true),
+           MTL_FMT_TB_NONE, true, 7),
    MTL_FMT(R32G32B32_UINT, R32G32B32A32_UINT, MTL_SWIZZLE_RGB1,
-           .bit_widths = 96, .write = 1, MTL_FMT_TB_NONE, true),
+           .bit_widths = 96, .write = 1, MTL_FMT_TB_NONE, true, 7),
    MTL_FMT(R32G32B32_SINT, R32G32B32A32_SINT, MTL_SWIZZLE_RGB1,
-           .bit_widths = 96, .write = 1, MTL_FMT_TB_NONE, true),
+           .bit_widths = 96, .write = 1, MTL_FMT_TB_NONE, true, 7),
 
    // 128-bit formats`)
     // Commas in capability initializers must remain one macro argument.

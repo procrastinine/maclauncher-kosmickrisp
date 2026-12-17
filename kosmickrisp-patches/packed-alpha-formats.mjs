@@ -5,8 +5,8 @@ export function apply({edit}) {
   edit('src/kosmickrisp/vulkan/kk_format.c', s => s
     .replace('MTL_FMT_NATIVE(A8_UNORM, MTL_FMT_FS(8), MTL_FMT_TB_NONE)',
              'MTL_FMT_NATIVE(A8_UNORM, MTL_FMT_ALL_NO_ATOMIC(8), MTL_FMT_TB_WR)')
-    .replaceAll('MTL_SWIZZLE_BGRA, MTL_FMT_FS(16), MTL_FMT_TB_NONE, false)',
-                'MTL_SWIZZLE_BGRA, MTL_FMT_FCBMRS(16), MTL_FMT_TB_NONE, false)')
+    .replaceAll('MTL_SWIZZLE_BGRA, MTL_FMT_FS(16), MTL_FMT_TB_NONE, false, 7)',
+                'MTL_SWIZZLE_BGRA, MTL_FMT_FCBMRS(16), MTL_FMT_TB_NONE, false, 7)')
     .replaceAll('MTL_FMT_FCBMRS(16)', 'MTL_FMT_ALL_NO_ATOMIC(16)')
     .replaceAll(/(MTL_FMT_ALL_NO_ATOMIC\(16\),\s*)MTL_FMT_TB_NONE/g, '$1MTL_FMT_TB_WR'));
   edit('src/kosmickrisp/bridge/mtl_texture.m', s => s.replace(

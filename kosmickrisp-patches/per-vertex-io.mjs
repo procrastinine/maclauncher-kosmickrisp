@@ -484,6 +484,7 @@ extern enum kk_debug kk_mesa_debug_flags;
 `, `#include "kk_descriptor_set_layout.h"
 #include "kk_device.h"
 #include "kk_format.h"
+#include "kk_instance.h"
 #include "kk_nir_lower_per_vertex.h"
 #include "kk_nir_lower_vbo.h"
 #include "kk_physical_device.h"
