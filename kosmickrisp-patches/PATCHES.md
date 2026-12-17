@@ -4,6 +4,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [key-fragment-shaders-by-their-input-attachment-color-map](key-fragment-shaders-by-their-input-attachment-color-map.mjs) | correction | Key fragment shaders by their input attachment color map | modifying |
 | [split-native-command-buffers-every-4096-encoders](split-native-command-buffers-every-4096-encoders.mjs) | correction | Split native command buffers every 4096 encoders | modifying |
 | [isolate-meta-set-zero-push-descriptors](isolate-meta-set-zero-push-descriptors.mjs) | correction | Isolate set zero during internal blits and resolves | modifying |
 | [skip-culled-unrolls-and-redundant-restart-scans](skip-culled-unrolls-and-redundant-restart-scans.mjs) | correction | Skip culled unrolls and redundant restart scans | modifying |

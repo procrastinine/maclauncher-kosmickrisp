@@ -30599,6 +30599,48 @@
         "gpuFixtures": [],
         "ctsGroups": []
       }
+    },
+    "key-fragment-shaders-by-their-input-attachment-color-map": {
+      "id": "key-fragment-shaders-by-their-input-attachment-color-map",
+      "kind": "correction",
+      "title": "Key fragment shaders by their input attachment color map",
+      "module": "key-fragment-shaders-by-their-input-attachment-color-map.mjs",
+      "extensions": [
+        "VK_KHR_dynamic_rendering_local_read"
+      ],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan pipelines",
+        "Vulkan pipeline libraries",
+        "Vulkan shader cache"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_shader.c"
+      ],
+      "functions": [
+        "kk_populate_fs_key"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "fragment shader cache keys"
+        ],
+        "description": "Fragment shaders that read input attachments natively are lowered to the color attachments selected by the pipeline's static input attachment map (VkRenderingInputAttachmentIndexInfo). The fragment key now includes that map and its color attachment count, so a cached shader built for one map is not reused for a pipeline with another; before, such a pipeline read the earlier pipeline's attachments."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream includes the input attachment color map in the fragment shader key."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": [
+          "dEQP-VK.renderpasses.dynamic_rendering.*.local_read.attachment_mapping_*"
+        ]
+      }
     }
   }
 }

@@ -643,6 +643,7 @@ const modules = [
   './isolate-meta-set-zero-push-descriptors.mjs',
   './skip-culled-unrolls-and-redundant-restart-scans.mjs',
   './release-compute-precompiled-nir-and-blob-slack.mjs',
+  './key-fragment-shaders-by-their-input-attachment-color-map.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));
