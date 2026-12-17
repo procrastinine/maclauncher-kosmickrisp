@@ -639,6 +639,10 @@ const modules = [
   './trim-finished-msl-source-buffers.mjs',
   './reject-graphics-pipelines-with-non-renderable-color-formats.mjs',
   './ignore-emulated-depth-bounds-for-cull-only-applications.mjs',
+  './split-native-command-buffers-every-4096-encoders.mjs',
+  './isolate-meta-set-zero-push-descriptors.mjs',
+  './skip-culled-unrolls-and-redundant-restart-scans.mjs',
+  './release-compute-precompiled-nir-and-blob-slack.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));

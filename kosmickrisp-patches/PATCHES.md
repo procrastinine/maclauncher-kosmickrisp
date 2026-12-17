@@ -4,6 +4,10 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [split-native-command-buffers-every-4096-encoders](split-native-command-buffers-every-4096-encoders.mjs) | correction | Split native command buffers every 4096 encoders | modifying |
+| [isolate-meta-set-zero-push-descriptors](isolate-meta-set-zero-push-descriptors.mjs) | correction | Isolate set zero during internal blits and resolves | modifying |
+| [skip-culled-unrolls-and-redundant-restart-scans](skip-culled-unrolls-and-redundant-restart-scans.mjs) | correction | Skip culled unrolls and redundant restart scans | modifying |
+| [release-compute-precompiled-nir-and-blob-slack](release-compute-precompiled-nir-and-blob-slack.mjs) | correction | Release compute precompiled NIR and serialized NIR slack | modifying |
 | [ignore-emulated-depth-bounds-for-cull-only-applications](ignore-emulated-depth-bounds-for-cull-only-applications.mjs) | correction | Ignore emulated depth bounds for applications that use the test only to cull | modifying |
 | [accumulate-visibility-results-across-render-encoders](accumulate-visibility-results-across-render-encoders.mjs) | correction | Accumulate visibility results across render encoders | modifying |
 | [pass-only-complete-indices-in-metal-draw-ranges](pass-only-complete-indices-in-metal-draw-ranges.mjs) | correction | Pass only complete indices in Metal draw ranges | modifying |

@@ -30431,6 +30431,174 @@
         "gpuFixtures": [],
         "ctsGroups": []
       }
+    },
+    "split-native-command-buffers-every-4096-encoders": {
+      "id": "split-native-command-buffers-every-4096-encoders",
+      "kind": "correction",
+      "title": "Split native command buffers every 4096 encoders",
+      "module": "split-native-command-buffers-every-4096-encoders.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan command recording",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_cmd_buffer.c",
+        "src/kosmickrisp/vulkan/kk_cmd_buffer.h"
+      ],
+      "functions": [
+        "kk_cmd_split_full_part",
+        "cs_start_render",
+        "cs_get_compute_internal",
+        "kk_mesh_split_command_buffer",
+        "kk_cmd_buffer_resume_native_recording"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "native command-buffer splitting"
+        ],
+        "description": "Metal 4 fails a command buffer with too many encoders at commit and runs none of it. Before a new render or compute encoder, a native command buffer holding 4096 encoders continues in the next ordered native part through the existing timestamp and Mesh split. Adapted from steamac patch 0104."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream bounds the number of encoders in one native command buffer."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "isolate-meta-set-zero-push-descriptors": {
+      "id": "isolate-meta-set-zero-push-descriptors",
+      "kind": "correction",
+      "title": "Isolate set zero during internal blits and resolves",
+      "module": "isolate-meta-set-zero-push-descriptors.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan command recording",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_cmd_meta.c"
+      ],
+      "functions": [
+        "kk_meta_begin",
+        "kk_meta_end"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "meta blits, resolves and clears"
+        ],
+        "description": "Internal blits and resolves push set zero into separate heap storage, freed at the end of the operation, instead of writing the application's push descriptor bytes. The end restores the application's set zero, its uploaded address and size, and any pending upload exactly. Adapted from steamac patch 0122."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream meta operations leave the application's push descriptors and set zero address unchanged."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "skip-culled-unrolls-and-redundant-restart-scans": {
+      "id": "skip-culled-unrolls-and-redundant-restart-scans",
+      "kind": "correction",
+      "title": "Skip culled unrolls and redundant restart scans",
+      "module": "skip-culled-unrolls-and-redundant-restart-scans.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan command recording",
+        "Shader compilation",
+        "DXVK"
+      ],
+      "files": [
+        "src/poly/cl/restart.h",
+        "src/kosmickrisp/libkk/kk_draws.cl",
+        "src/kosmickrisp/vulkan/kk_cmd_draw.c"
+      ],
+      "functions": [
+        "poly_unroll_geometry_strips",
+        "poly_unroll_geometry",
+        "poly_unroll_restart",
+        "libkk_unroll_geometry",
+        "libkk_unroll_restart",
+        "kk_unroll_geometry"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "geometry unrolling"
+        ],
+        "description": "Geometry unrolling receives the restart enable explicitly: with restart off every index is data, including the restart value, and no restart scan runs. Runs of restart values are skipped a block at a time, and an indirect draw culled to zero instances writes an empty draw without unrolling or allocating. Adapted from steamac patch 0126."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream geometry unrolling takes an explicit restart enable and skips culled draws."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
+    },
+    "release-compute-precompiled-nir-and-blob-slack": {
+      "id": "release-compute-precompiled-nir-and-blob-slack",
+      "kind": "correction",
+      "title": "Release compute precompiled NIR and serialized NIR slack",
+      "module": "release-compute-precompiled-nir-and-blob-slack.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan pipelines",
+        "Shader compilation"
+      ],
+      "files": [
+        "src/vulkan/runtime/vk_pipeline.c"
+      ],
+      "functions": [
+        "vk_pipeline_trim_nir_blob",
+        "vk_pipeline_precomp_shader_create",
+        "vk_pipeline_precomp_shader_deserialize",
+        "vk_create_compute_pipeline"
+      ],
+      "dependencies": [],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "compute pipeline creation",
+          "pipeline cache"
+        ],
+        "description": "A compute pipeline keeps only its compiled shader; the pipeline cache owns the precompiled NIR. Serialized NIR in precompiled shaders is shrunk to its used size when created or loaded. Adapted from steamac patch 0117."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream compute pipelines release their precompiled NIR and serialized NIR keeps no growth capacity."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
     }
   }
 }
