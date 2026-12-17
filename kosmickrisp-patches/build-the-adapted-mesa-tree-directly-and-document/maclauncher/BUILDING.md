@@ -7,7 +7,7 @@ The source is Mesa with the adaptations applied as commits. Building requires ma
 `arm64.ini` selects a release build, macOS 26, the KosmicKrisp Vulkan driver and native shader compiler tools. The Objective-C compiler is `ccache clang`, resolved from PATH alongside LLVM.
 
 ```sh
-export MESA_GIT_SHA1_OVERRIDE=e93e5c6d7ada25d188759cf5ff4bdb19f243662e
+export MESA_GIT_SHA1_OVERRIDE=a3828c34b0bee3ad0d61de170d71010ef958f9e6
 meson setup build/arm64 --native-file maclauncher/arm64.ini
 meson compile -C build/arm64 src/kosmickrisp/vulkan/libvulkan_kosmickrisp.dylib
 ```

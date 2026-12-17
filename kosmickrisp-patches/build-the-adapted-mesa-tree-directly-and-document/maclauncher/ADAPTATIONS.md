@@ -1,6 +1,6 @@
 # MacLauncher adaptations
 
-The driver is based on Mesa `e93e5c6d7ada25d188759cf5ff4bdb19f243662e`. Each adaptation is an ordinary commit. The implementation descriptions below identify the Vulkan contract, the Metal or compiler route and the consuming API. Feature availability also depends on the physical device queries and the selected Metal device. The two CPU builds use the same implementation; x86_64 code on Apple Silicon uses Rosetta. Intel GPUs are outside the Metal 4 device profile.
+The driver is based on Mesa `a3828c34b0bee3ad0d61de170d71010ef958f9e6`. Each adaptation is an ordinary commit. The implementation descriptions below identify the Vulkan contract, the Metal or compiler route and the consuming API. Feature availability also depends on the physical device queries and the selected Metal device. The two CPU builds use the same implementation; x86_64 code on Apple Silicon uses Rosetta. Intel GPUs are outside the Metal 4 device profile.
 
 DXVK translates Direct3D 8 through 11, and vkd3d-proton translates Direct3D 12. ANGLE, Android and AnyPS5 consume the same Vulkan interfaces when their shaders or resource operations require them. A consumer association describes the API requirement, without asserting that every application uses that feature.
 
