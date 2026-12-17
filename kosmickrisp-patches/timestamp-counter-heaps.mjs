@@ -59,18 +59,55 @@ mtl_timestamp_counter_heap_count(mtl_counter_heap *heap)
   edit('src/kosmickrisp/vulkan/kk_query_pool.c', s => s
     .replace('VKAPI_ATTR VkResult VKAPI_CALL\nkk_CreateQueryPool',
       '#include "kk_timestamp_heaps.h"\n\nVKAPI_ATTR VkResult VKAPI_CALL\nkk_CreateQueryPool')
+    /* Timestamp heaps are allocated whether or not a capture is configured:
+     * preserve-timestamp-queries-when-gpu-capture-is-requested ends a capture
+     * when a heap is created, so queries keep real counter values. */
     .replace(
-      `      pool->ts.heap =
-         mtl_new_timestamp_counter_heap(dev->mtl_handle, pool->vk.query_count);
-      if (pool->ts.heap == NULL) {
-         kk_DestroyQueryPool(device, kk_query_pool_to_handle(pool), pAllocator);
-         return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
+      `   struct kk_physical_device *pdev = kk_device_physical(dev);
+   struct kk_query_pool *pool;`,
+      `   struct kk_query_pool *pool;`)
+    .replace(
+      `      if (!pdev->settings.gpu_capture_enabled) {
+         /* Timestamps are sampled into a Metal counter heap (one entry per query)
+          * and resolved into \`bo\` after the GPU writes them. */
+         pool->ts.heap = mtl_new_timestamp_counter_heap(dev->mtl_handle,
+                                                        pool->vk.query_count);
+         if (pool->ts.heap == NULL) {
+            kk_DestroyQueryPool(device, kk_query_pool_to_handle(pool),
+                                pAllocator);
+            return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
+         }
+      } else {
+         mesa_logw(
+            "Using stub query pool because Metal GPU captures don't support counter pools\\n");
       }`,
-      `      result = kk_timestamp_alloc_heaps(dev, pool, pAllocator);
+      `      /* Timestamps are sampled into a Metal counter heap (one entry per query)
+       * and resolved into \`bo\` after the GPU writes them. */
+      result = kk_timestamp_alloc_heaps(dev, pool, pAllocator);
       if (result != VK_SUCCESS) {
          kk_DestroyQueryPool(device, kk_query_pool_to_handle(pool), pAllocator);
          return vk_error(dev, result);
       }`)
+    .replace(
+      `   struct kk_device *dev = kk_cmd_buffer_device(cmd);
+   struct kk_physical_device *pdev = kk_device_physical(dev);
+   assert(kk_pool_is_ts(pool));
+
+   if (pdev->settings.gpu_capture_enabled) {
+      /* There is no counter heap because we are capturing. */
+      libkk_write_u32(cmd, kk_grid_1d(1), true,
+                      kk_query_report_addr(dev, pool, query),
+                      0u);
+
+      return;
+   }
+
+   assert(pool->ts.heap);
+   uint32_t count`,
+      `   struct kk_device *dev = kk_cmd_buffer_device(cmd);
+   assert(kk_pool_is_ts(pool) && pool->ts.heap);
+
+   uint32_t count`)
     .replace(
       `      if (pool->ts.heap)
          mtl_release(pool->ts.heap);`,

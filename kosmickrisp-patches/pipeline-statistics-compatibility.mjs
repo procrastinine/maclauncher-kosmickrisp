@@ -14,9 +14,9 @@ export function apply({edits}) {
   }
 
   edit('src/kosmickrisp/vulkan/kk_shader.c', (s, replace) => {
-    s = replace(s, `   if (feats->minLod)
+    s = replace(s, `   if (feats->minLod && pdev->info.gpu_apple_family < 11)
       key |= BITFIELD_BIT(KK_FEAT_IMAGE_VIEW_MIN_LOD);`,
-      `   if (feats->minLod)
+      `   if (feats->minLod && pdev->info.gpu_apple_family < 11)
       key |= BITFIELD_BIT(KK_FEAT_IMAGE_VIEW_MIN_LOD);
    if (feats->pipelineStatisticsQuery)
       key |= BITFIELD_BIT(KK_FEAT_PIPELINE_STATISTICS);`);

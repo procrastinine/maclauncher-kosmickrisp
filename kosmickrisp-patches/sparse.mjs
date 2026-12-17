@@ -382,14 +382,14 @@ kk_image_plane_size_align_B`);
     '   struct vk_device vk;\n   struct kk_sparse_device_state *sparse;'));
   c('vulkan/kk_device.c', s => s
     .replace('#include "kk_device.h"', '#include "kk_device.h"\n#include "kk_sparse.h"')
-    .replace('   if (pdev->settings.gpu_capture_enabled) {', `   result = kk_sparse_device_init(dev);
+    .replace('   if (pdev->settings.gpu_capture_immediately) {', `   result = kk_sparse_device_init(dev);
    if (result != VK_SUCCESS) {
       if (dev->atomic64_locks) kk_destroy_bo(dev, dev->atomic64_locks);
       kk_device_finish_lib(dev);
       goto fail_sampler_heap;
    }
 
-   if (pdev->settings.gpu_capture_enabled) {`)
+   if (pdev->settings.gpu_capture_immediately) {`)
     .replace('   /* Release the residency set last once all BOs are released. */',
       '   kk_sparse_device_finish(dev);\n\n   /* Release the residency set last once all BOs are released. */'));
   c('vulkan/kk_cmd_buffer.h', s => s.replace('   /* Client push constants: upload only the bound pipeline range. */',
@@ -439,7 +439,7 @@ kk_compile_shaders_native(struct vk_device *device, uint32_t shader_count,`)
    VkResult result = VK_SUCCESS;`, `                   struct vk_shader **shaders_out, bool sparse_guarded)
 {
    VkResult result = VK_SUCCESS;`)
-    .replace('   kk_feature_key features = kk_make_feature_key(enabled_features);', `   kk_feature_key features = kk_make_feature_key(enabled_features);
+    .replace('   kk_feature_key features = kk_make_feature_key(enabled_features, pdev);', `   kk_feature_key features = kk_make_feature_key(enabled_features, pdev);
    if (sparse_guarded) features |= BITFIELD_BIT(KK_FEAT_SPARSE_BUFFER);`)
     .replace('kk_shader_serialize(struct vk_device *vk_dev,', 'kk_shader_serialize_native(struct vk_device *vk_dev,')
     .replace('kk_deserialize_shader(struct vk_device *vk_dev,', 'kk_deserialize_shader_native(struct vk_device *vk_dev,')

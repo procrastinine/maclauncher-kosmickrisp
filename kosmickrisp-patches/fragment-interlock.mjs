@@ -37,6 +37,6 @@ export function apply({edit, edits}) {
     .replace('      mtl_set_address(cmd->argument_table, dev->samplers.table.bo->gpu, 1u);',
              '      mtl_set_address(cmd->argument_table, dev->samplers.table.bo->gpu, 1u);\n      if (dev->interlock_guard)\n         mtl_set_address(cmd->argument_table, dev->interlock_guard->gpu, KK_ARGUMENT_INTERLOCK_GUARD);'));
   edit('src/kosmickrisp/vulkan/kk_physical_device.c', s => s.replace(
-    '   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-    '   kk_get_device_features(pdev, &supported_extensions, &supported_features);\n   if (pdev->info.gpu_apple_family >= 7) {\n      supported_extensions.EXT_fragment_shader_interlock = true;\n      supported_features.fragmentShaderSampleInterlock = true;\n   }'));
+    '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+    '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);\n   if (pdev->info.gpu_apple_family >= 7) {\n      supported_extensions.EXT_fragment_shader_interlock = true;\n      supported_features.fragmentShaderSampleInterlock = true;\n   }'));
 }

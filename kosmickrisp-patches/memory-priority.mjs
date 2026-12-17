@@ -10,8 +10,8 @@ export function apply({edit}) {
    supported_extensions.EXT_memory_priority = true;
    supported_extensions.EXT_pageable_device_local_memory = true;`);
   change('vulkan/kk_physical_device.c',
-    '   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-    `   kk_get_device_features(pdev, &supported_extensions, &supported_features);
+    '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+    `   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);
    supported_features.memoryPriority = true;
    supported_features.pageableDeviceLocalMemory = true;`);
   change('vulkan/kk_device.h',

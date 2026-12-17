@@ -11,8 +11,8 @@ export function apply({edit}) {
     `   kk_get_device_extensions(instance, pdev, &supported_extensions);
    supported_extensions.MESA_image_alignment_control = true;`));
   edit(file, (s, replace) => replace(
-    '   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-    `   kk_get_device_features(pdev, &supported_extensions, &supported_features);
+    '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+    `   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);
    supported_features.imageAlignmentControl = true;`));
   edit(file, (s, replace) => replace(
     '   kk_get_device_properties(pdev, instance, &supported_extensions, &properties);',

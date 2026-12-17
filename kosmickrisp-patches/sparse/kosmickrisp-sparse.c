@@ -521,7 +521,7 @@ kk_sparse_image_view_query(struct kk_device *dev, struct kk_image_view *view,
    query_layout.base_level = 0;
    query_layout.num_levels = image->vk.mip_levels;
    query_layout.min_lod_clamp = 0;
-   view->sparse->query[storage] = mtl_new_texture_view_with(parent, &query_layout);
+   view->sparse->query[storage] = mtl_new_texture_view_with(parent, &query_layout, true);
    if (!view->sparse->query[storage]) return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
    struct kk_sparse_query_record *records = mtl_get_contents(view->sparse->records);
    records[storage] = (struct kk_sparse_query_record){
@@ -550,7 +550,7 @@ kk_sparse_image_view_query(struct kk_device *dev, struct kk_image_view *view,
       }
       if (view->vk.view_type == VK_IMAGE_VIEW_TYPE_CUBE || view->vk.view_type == VK_IMAGE_VIEW_TYPE_CUBE_ARRAY) {
          query_layout.view_type = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
-         view->sparse->face_query = mtl_new_texture_view_with(parent, &query_layout);
+         view->sparse->face_query = mtl_new_texture_view_with(parent, &query_layout, true);
          if (!view->sparse->face_query) return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
          records[storage].face_resource_id = mtl_texture_get_gpu_resource_id(view->sparse->face_query);
       }
@@ -578,7 +578,7 @@ kk_sparse_image_view_query_aliases(struct kk_device *dev,
    alias.min_lod_clamp = 0;
    alias.view_type = view_is_array ? VK_IMAGE_VIEW_TYPE_2D :
                                     VK_IMAGE_VIEW_TYPE_2D_ARRAY;
-   mtl_texture *alternate = mtl_new_texture_view_with(parent, &alias);
+   mtl_texture *alternate = mtl_new_texture_view_with(parent, &alias, true);
    if (!alternate) return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
    view->sparse->alias_query[storage] = alternate;
    struct kk_sparse_query_record *record =

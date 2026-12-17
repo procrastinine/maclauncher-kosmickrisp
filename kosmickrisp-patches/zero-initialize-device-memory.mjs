@@ -19,8 +19,8 @@ export function apply({base: sourceRoot, edits}) {
   edits.set(header, fs.readFileSync(new URL('./kosmickrisp-zero-init.h', import.meta.url), 'utf8'));
   edit('kk_physical_device.c', (s, replace) => {
     s = replace(s, '#include "kk_physical_device.h"', '#include "kk_physical_device.h"\n#include "kk_zero_init.h"');
-    return replace(s, '   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-      `   kk_get_device_features(pdev, &supported_extensions, &supported_features);
+    return replace(s, '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+      `   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);
    kk_zero_init_features(&supported_extensions, &supported_features);`);
   });
   edit('kk_image.c', (s, replace) => {

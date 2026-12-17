@@ -7,8 +7,8 @@ export function apply({edit}) {
     `   kk_get_device_extensions(instance, pdev, &supported_extensions);
    supported_extensions.EXT_image_compression_control = true;`);
   change('vulkan/kk_physical_device.c',
-    '   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-    `   kk_get_device_features(pdev, &supported_extensions, &supported_features);
+    '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+    `   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);
    supported_features.imageCompressionControl = true;`);
   change('vulkan/kk_image_layout.c',
     `      initial_layout);`,

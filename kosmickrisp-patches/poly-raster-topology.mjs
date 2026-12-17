@@ -12,8 +12,8 @@ export function apply({edit, edits}) {
     .replace('         enum mtl_primitive_topology_class topology;',
       '         enum mtl_primitive_topology_class topology;\n         enum mtl_primitive_topology_class polygon_topology;'));
   edit('src/kosmickrisp/vulkan/kk_shader.c', s => s
-    .replace('      KK_FEAT_COUNT, kk_make_feature_key(enabled_features),',
-      '      KK_FEAT_COUNT, sizeof(struct kk_shader_info), kk_make_feature_key(enabled_features),')
+    .replace('      KK_FEAT_COUNT, kk_make_feature_key(enabled_features, pdev),',
+      '      KK_FEAT_COUNT, sizeof(struct kk_shader_info), kk_make_feature_key(enabled_features, pdev),')
     .replace('   /* Representation changes whether a Poly raster pipeline is required.',
       `   /* Serialized producer topology is pipeline state, including when the
     * same shader body is reused by different raster classes. */

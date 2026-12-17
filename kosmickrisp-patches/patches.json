@@ -3520,7 +3520,9 @@
         "Wine vkd3d"
       ],
       "files": [
-        "src/kosmickrisp/compiler/nir_to_msl.c"
+        "src/kosmickrisp/compiler/nir_to_msl.c",
+        "src/kosmickrisp/compiler/msl_private.h",
+        "src/kosmickrisp/compiler/msl_type_inference.c"
       ],
       "functions": [
         "predeclare_ssa_values",
@@ -14803,42 +14805,6 @@
           "Shader compilation"
         ],
         "description": "Use explicit Utility QoS for background operations and stop new background admissions across synchronous pipeline compilation. The no-background path avoids queue allocation, Objective-C lookup and locks."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "destroy-queue-finish-barrier-after-all-workers-return": {
-      "id": "destroy-queue-finish-barrier-after-all-workers-return",
-      "kind": "correction",
-      "title": "Destroy queue finish barrier after all workers return",
-      "module": "destroy-queue-finish-barrier-after-all-workers-return.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan driver"
-      ],
-      "files": [
-        "src/util/u_queue.c"
-      ],
-      "functions": [
-        "util_queue_finish_execute",
-        "util_queue_finish"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan driver"
-        ],
-        "description": "A worker returning from a barrier may race other participants still waking and reacquiring its mutex. The macOS fallback also returns true for every participant. Keep barrier destruction in the finish caller after every finish fence is signalled, preserving job draining and cache behavior."
       },
       "upstream": {
         "retirementConditions": [
@@ -29410,389 +29376,30 @@
         "ctsGroups": []
       }
     },
-    "align-index-buffers-to-4-bytes-on-macos": {
-      "id": "align-index-buffers-to-4-bytes-on-macos",
-      "kind": "correction",
-      "title": "Align index buffers to 4 bytes on macOS 26",
-      "module": "align-index-buffers-to-4-bytes-on-macos.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan command recording"
-      ],
-      "files": [
-        "src/kosmickrisp/vulkan/kk_cmd_draw.c"
-      ],
-      "functions": [
-        "kk_sanitize_index_range"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan command recording"
-        ],
-        "description": "macOS 26 has a bug where it will ignore the last index if the addr + range are not 4 byte aligned. The change rounds up the range when not 4 byte aligned so the last index is not dropped. The additional bytes are never read."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "allow-controling-xcode-captures-using-debug-utils": {
-      "id": "allow-controling-xcode-captures-using-debug-utils",
-      "kind": "correction",
-      "title": "Allow controling XCode captures using debug utils",
-      "module": "allow-controling-xcode-captures-using-debug-utils.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Driver documentation",
-        "Vulkan command recording",
-        "Vulkan driver",
-        "Device features"
-      ],
-      "files": [
-        "docs/drivers/kosmickrisp.rst",
-        "src/kosmickrisp/vulkan/kk_cmd_buffer.c",
-        "src/kosmickrisp/vulkan/kk_device.c",
-        "src/kosmickrisp/vulkan/kk_device.h",
-        "src/kosmickrisp/vulkan/kk_physical_device.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.h"
-      ],
-      "functions": [
-        "kk_CmdInsertDebugUtilsLabelEXT",
-        "kk_CreateDevice",
-        "kk_DestroyDevice",
-        "kk_parse_environment_options"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Driver documentation",
-          "Vulkan command recording",
-          "Vulkan driver",
-          "Device features"
-        ],
-        "description": "Signed-off-by: Robin Kertels <robin.kertels@gmail.com> Reviewed-by: Aitor Camacho <aitor@lunarg.com> Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/44565>"
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "add-command-buffer-debug-group-functions-to-bridge": {
-      "id": "add-command-buffer-debug-group-functions-to-bridge",
-      "kind": "capability",
-      "title": "Add command buffer debug group functions to bridge",
-      "module": "add-command-buffer-debug-group-functions-to-bridge.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan driver"
-      ],
-      "files": [
-        "src/kosmickrisp/bridge/mtl_command_buffer.h",
-        "src/kosmickrisp/bridge/mtl_command_buffer.m",
-        "src/kosmickrisp/bridge/stubs/mtl_command_buffer.c"
-      ],
-      "functions": [
-        "mtl_command_buffer_set_label"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan driver"
-        ],
-        "description": "Signed-off-by: Robin Kertels <robin.kertels@gmail.com> Reviewed-by: Aitor Camacho <aitor@lunarg.com> Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/44565>"
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "push-debug-utils-to-command-buffer-if-no": {
-      "id": "push-debug-utils-to-command-buffer-if-no",
-      "kind": "correction",
-      "title": "Push debug utils to command buffer if no encoder is active",
-      "module": "push-debug-utils-to-command-buffer-if-no.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan command recording"
-      ],
-      "files": [
-        "src/kosmickrisp/vulkan/kk_cmd_buffer.c"
-      ],
-      "functions": [
-        "kk_CmdBeginDebugUtilsLabelEXT",
-        "kk_CmdEndDebugUtilsLabelEXT"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan command recording"
-        ],
-        "description": "Signed-off-by: Robin Kertels <robin.kertels@gmail.com> Reviewed-by: Aitor Camacho <aitor@lunarg.com> Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/44565>"
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "fix-input-attachment-view-creation-to-handle-base": {
-      "id": "fix-input-attachment-view-creation-to-handle-base",
-      "kind": "correction",
-      "title": "Fix input attachment view creation to handle base array/mip offsets",
-      "module": "fix-input-attachment-view-creation-to-handle-base.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan driver"
-      ],
-      "files": [
-        "src/kosmickrisp/vulkan/kk_image_view.c"
-      ],
-      "functions": [
-        "kk_image_view_init"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan driver"
-        ],
-        "description": "Reviewed-by: squidbus <squidbus@proton.me> Signed-off-by: Aitor Camacho <aitor@lunarg.com> Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45789>"
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "expose-linear-filtering-for-32bit-float-formats-if": {
-      "id": "expose-linear-filtering-for-32bit-float-formats-if",
-      "kind": "capability",
-      "title": "Expose linear filtering for 32bit float formats if supported",
-      "module": "expose-linear-filtering-for-32bit-float-formats-if.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan driver",
-        "Device features"
-      ],
-      "files": [
-        "src/kosmickrisp/bridge/mtl_device.h",
-        "src/kosmickrisp/bridge/mtl_device.m",
-        "src/kosmickrisp/bridge/stubs/mtl_device.c",
-        "src/kosmickrisp/vulkan/kk_image.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.h"
-      ],
-      "functions": [
-        "mtl_device_max_argument_buffer_sampler_count",
-        "kk_get_image_plane_format_features",
-        "get_metal_limits"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan driver",
-          "Device features"
-        ],
-        "description": "Reviewed-by: squidbus <squidbus@proton.me> Signed-off-by: Aitor Camacho <aitor@lunarg.com> Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45854>"
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "fix-disabling-all-workarounds": {
-      "id": "fix-disabling-all-workarounds",
-      "kind": "correction",
-      "title": "Fix disabling all workarounds",
-      "module": "fix-disabling-all-workarounds.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Device features"
-      ],
-      "files": [
-        "src/kosmickrisp/vulkan/kk_physical_device.c"
-      ],
-      "functions": [
-        "kk_parse_environment_options"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Device features"
-        ],
-        "description": "M5+ will re-enable certain workarounds without an early return."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "narrow-wa14-to-constant-sources": {
-      "id": "narrow-wa14-to-constant-sources",
-      "kind": "correction",
-      "title": "Narrow WA14 to constant sources",
-      "module": "narrow-wa14-to-constant-sources.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan shader compilation"
-      ],
-      "files": [
-        "src/kosmickrisp/compiler/nir_to_msl.c"
-      ],
-      "functions": [
-        "alu_funclike_precise",
-        "alu_to_msl"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan shader compilation"
-        ],
-        "description": "Require a constant operand before adding workaround 14 to multiply and lerp emission."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "disable-kk-workaround-10-on-m3": {
-      "id": "disable-kk-workaround-10-on-m3",
-      "kind": "correction",
-      "title": "Disable KK_WORKAROUND_10 on M3+",
-      "module": "disable-kk-workaround-10-on-m3.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Driver documentation",
-        "Device features"
-      ],
-      "files": [
-        "docs/drivers/kosmickrisp/workarounds.rst",
-        "src/kosmickrisp/vulkan/kk_physical_device.c"
-      ],
-      "functions": [
-        "kk_parse_environment_options"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Driver documentation",
-          "Device features"
-        ],
-        "description": "The solution destination is updated. It is disabled only for M3+."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
     "work-around-compute-dispatch-spilling-issue-on-m1": {
       "id": "work-around-compute-dispatch-spilling-issue-on-m1",
       "kind": "correction",
-      "title": "Work around compute dispatch spilling issue on M1/2",
+      "title": "Keep workaround 19 in indirect geometry compute kernels",
       "module": "work-around-compute-dispatch-spilling-issue-on-m1.mjs",
       "extensions": [],
       "featureBits": {},
       "properties": {},
       "consumers": [
-        "Driver documentation",
-        "Vulkan driver",
         "Vulkan shader compilation",
         "Vulkan command recording",
-        "Device features",
         "Vulkan pipelines"
       ],
       "files": [
-        "docs/drivers/kosmickrisp/workarounds.rst",
-        "src/kosmickrisp/bridge/mtl_encoder.h",
-        "src/kosmickrisp/bridge/mtl_encoder.m",
-        "src/kosmickrisp/bridge/stubs/mtl_encoder.c",
-        "src/kosmickrisp/clc/kk_clc.c",
         "src/kosmickrisp/compiler/nir_to_msl.c",
-        "src/kosmickrisp/vulkan/kk_cmd_buffer.c",
         "src/kosmickrisp/vulkan/kk_cmd_draw.c",
-        "src/kosmickrisp/vulkan/kk_compile_options.h",
-        "src/kosmickrisp/vulkan/kk_physical_device.c",
         "src/kosmickrisp/vulkan/kk_shader.c"
       ],
       "functions": [
-        "mtl_compute_set_argument_table",
-        "main",
         "emit_inputs",
         "nir_to_msl",
-        "kk_dispatch_precomp",
+        "kk_gs_spill_memory",
         "kk_pre_gs_pipeline",
         "kk_launch_gs_prerast",
-        "kk_parse_environment_options",
         "kk_lower_fs",
         "kk_compile_msl_options",
         "kk_compile_shader",
@@ -29802,155 +29409,15 @@
       "behavior": {
         "classification": "modifying",
         "existingPaths": [
-          "Driver documentation",
-          "Vulkan driver",
           "Vulkan shader compilation",
           "Vulkan command recording",
-          "Device features",
           "Vulkan pipelines"
         ],
-        "description": "Fixes Vulkan CTS tests: dEQP-VK.clipping.*vert_tess_geom* dEQP-VK.tessellation.geometry_interaction.*"
+        "description": "Mesa's KK_WORKAROUND_19 applies to the stage feeding a geometry shader. The stage and geometry kernels run as compute, object or mesh functions here, so the threadgroup argument and spill guard are emitted only in compute kernels, the geometry auxiliary kernel receives the option and its dispatches set the threadgroup memory. Fixes Vulkan CTS tests: dEQP-VK.clipping.*vert_tess_geom* dEQP-VK.tessellation.geometry_interaction.*"
       },
       "upstream": {
         "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "support-native-vk-ext-image-view-min-lod": {
-      "id": "support-native-vk-ext-image-view-min-lod",
-      "kind": "capability",
-      "title": "Support native VK_EXT_image_view_min_lod on M6+",
-      "module": "support-native-vk-ext-image-view-min-lod.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Driver documentation",
-        "Vulkan driver",
-        "Device features",
-        "Vulkan pipelines"
-      ],
-      "files": [
-        "docs/drivers/kosmickrisp.rst",
-        "src/kosmickrisp/bridge/mtl_texture.h",
-        "src/kosmickrisp/bridge/mtl_texture.m",
-        "src/kosmickrisp/bridge/stubs/mtl_texture.c",
-        "src/kosmickrisp/vulkan/kk_image_layout.h",
-        "src/kosmickrisp/vulkan/kk_image_view.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.c",
-        "src/kosmickrisp/vulkan/kk_physical_device.h",
-        "src/kosmickrisp/vulkan/kk_shader.c"
-      ],
-      "functions": [
-        "mtl_texture_first_mipmap_in_tail",
-        "mtl_texture_swizzle",
-        "mtl_new_texture_view_with",
-        "mtl_new_texture_view_with_no_swizzle",
-        "kk_image_view_init",
-        "kk_get_device_extensions",
-        "get_metal_limits",
-        "kk_make_feature_key",
-        "kk_hash_graphics_state",
-        "kk_compile_unlinked_native_stage",
-        "kk_compile_fragment_body",
-        "kk_compile_preraster_body",
-        "kk_compile_shaders_native"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Driver documentation",
-          "Vulkan driver",
-          "Device features",
-          "Vulkan pipelines"
-        ],
-        "description": "M6 introduces support for specifying a minLOD on a texture view, so we can support and advertise this extension without emulation."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "support-new-m6-texel-buffer-formats": {
-      "id": "support-new-m6-texel-buffer-formats",
-      "kind": "capability",
-      "title": "Support new M6 texel buffer formats",
-      "module": "support-new-m6-texel-buffer-formats.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan driver"
-      ],
-      "files": [
-        "src/kosmickrisp/bridge/mtl_format.h",
-        "src/kosmickrisp/vulkan/kk_buffer_view.c",
-        "src/kosmickrisp/vulkan/kk_format.c",
-        "src/kosmickrisp/vulkan/kk_format.h",
-        "src/kosmickrisp/vulkan/kk_image.c"
-      ],
-      "functions": [
-        "kk_get_buffer_format_features",
-        "kk_host_texel_buffer_format",
-        "kk_get_image_plane_format_features"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan driver"
-        ],
-        "description": "M6+ supports 24, 48, and 96-bit RGB texel buffers."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
-        ]
-      },
-      "verification": {
-        "gpuFixtures": [],
-        "ctsGroups": []
-      }
-    },
-    "use-constant-address-space-for-load-global-constant": {
-      "id": "use-constant-address-space-for-load-global-constant",
-      "kind": "correction",
-      "title": "Use constant address space for load_global_constant_offset",
-      "module": "use-constant-address-space-for-load-global-constant.mjs",
-      "extensions": [],
-      "featureBits": {},
-      "properties": {},
-      "consumers": [
-        "Vulkan shader compilation"
-      ],
-      "files": [
-        "src/kosmickrisp/compiler/nir_to_msl.c"
-      ],
-      "functions": [
-        "intrinsic_to_msl"
-      ],
-      "dependencies": [],
-      "behavior": {
-        "classification": "modifying",
-        "existingPaths": [
-          "Vulkan shader compilation"
-        ],
-        "description": "load_global_constant_offset should have used \"constant\" qualifier instead of \"device\" from the very beginning. Having workaround 6 applied to constant offsetted loads results in Metal hangs, mostly observed in multisampled samples like Sascha's."
-      },
-      "upstream": {
-        "retirementConditions": [
-          "Upstream KosmicKrisp provides equivalent behavior at the selected Mesa revision."
+          "Upstream KosmicKrisp lowers geometry stages to compute, object or mesh functions with the same workaround coverage at the selected Mesa revision."
         ]
       },
       "verification": {

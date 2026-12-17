@@ -41,7 +41,7 @@ static_assert(KK_SAMPLER_FILTER_NON_SEAMLESS_CUBE ==
          struct kk_view_layout face_layout = view_layout;
          face_layout.view_type = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
          view->planes[view_plane].mtl_handle_cube_face =
-            mtl_new_texture_view_with(mtl_handle, &face_layout);
+            mtl_new_texture_view_with(mtl_handle, &face_layout, true);
          view->planes[view_plane].cube_face_gpu_resource_id =
             mtl_texture_get_gpu_resource_id(view->planes[view_plane].mtl_handle_cube_face);
       }

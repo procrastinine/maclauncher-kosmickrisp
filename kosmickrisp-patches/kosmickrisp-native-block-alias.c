@@ -33,9 +33,9 @@ kk_layered_bc_native_alias_init(struct kk_device *dev,
    if (!layer->base)
       return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
    if (sampled_layout)
-      layer->sampled = mtl_new_texture_view_with(layer->base, sampled_layout);
+      layer->sampled = mtl_new_texture_view_with(layer->base, sampled_layout, true);
    if (storage_layout)
-      layer->storage = mtl_new_texture_view_with(layer->base, storage_layout);
+      layer->storage = mtl_new_texture_view_with(layer->base, storage_layout, true);
    if ((sampled_layout && !layer->sampled) ||
        (storage_layout && !layer->storage)) {
       kk_layered_bc_native_alias_finish(layer);

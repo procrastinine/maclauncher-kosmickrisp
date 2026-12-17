@@ -100,10 +100,10 @@ kk_RegisterCustomBorderColorEXT`));
       free(embedded);`,
       `      kk_lower_nir(dev, nir, emulated_stage, info->robustness,
                    info->set_layout_count, info->set_layouts, state, features, info, NULL);`)
-    .replace(`                           state, &compile_options, pAllocator, &shaders[i]);
+    .replace(`                           state, &compile_options, pAllocator, &shaders[i], apply_wa19);
 
       if (result != VK_SUCCESS) {`,
-      `                           state, &compile_options, pAllocator, &shaders[i]);
+      `                           state, &compile_options, pAllocator, &shaders[i], apply_wa19);
       if (result == VK_SUCCESS) {
          for (uint32_t input = 0; input < shader_count; ++input) {
             if (infos[input].stage != shaders[i]->vk.stage) continue;

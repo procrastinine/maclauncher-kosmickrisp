@@ -74,7 +74,7 @@ kk_transient_private_view(struct kk_device *dev, struct kk_image_view *view)
             .array_len = view->vk.layer_count,
          };
          view->planes[0].transient_private =
-            mtl_new_texture_view_with_no_swizzle(plane->private_handle, &layout);
+            mtl_new_texture_view_with(plane->private_handle, &layout, false);
       }
       if (!view->planes[0].transient_private)
          result = vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);

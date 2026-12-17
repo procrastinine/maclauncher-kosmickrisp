@@ -103,8 +103,8 @@ kk_writable_msaa_image_bind(struct kk_device *dev, struct kk_image *image)
       .num_levels = 1,
       .array_len = image->vk.array_layers,
    };
-   native_plane->mtl_handle = mtl_new_texture_view_with_no_swizzle(
-      plane->mtl_handle, &raw_view);
+   native_plane->mtl_handle = mtl_new_texture_view_with(
+      plane->mtl_handle, &raw_view, false);
    if (!native_plane->mtl_handle)
       return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
    return VK_SUCCESS;

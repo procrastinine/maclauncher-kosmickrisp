@@ -54,7 +54,7 @@ kk_writable_msaa_view_init(struct kk_device *dev, struct kk_image_view *view)
    assert(ids);
    for (uint32_t s = 0; s < image->vk.samples; s++) {
       storage->sample[s] = mtl_new_texture_view_with(
-         image->writable_msaa->sample[s], &layout);
+         image->writable_msaa->sample[s], &layout, true);
       if (!storage->sample[s]) {
          result = vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
          goto fail;

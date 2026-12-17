@@ -13,7 +13,7 @@ export function apply({edit: editSource, edits}) {
   edit('vulkan/kk_device.h', s => s.replace('   struct kk_bo *heap;',
     '   struct kk_bo *atomic64_locks;\n   struct kk_bo *heap;'));
   edit('vulkan/kk_device.c', s => s
-    .replace('   if (pdev->settings.gpu_capture_enabled) {', `   if (dev->vk.enabled_features.shaderBufferInt64Atomics ||
+    .replace('   if (pdev->settings.gpu_capture_immediately) {', `   if (dev->vk.enabled_features.shaderBufferInt64Atomics ||
        dev->vk.enabled_features.shaderSharedInt64Atomics) {
       result = kk_alloc_bo(dev, &dev->vk.base, 65536 * sizeof(uint32_t), 64,
                            &dev->atomic64_locks);
@@ -24,7 +24,7 @@ export function apply({edit: editSource, edits}) {
       memset(dev->atomic64_locks->cpu, 0, 65536 * sizeof(uint32_t));
    }
 
-   if (pdev->settings.gpu_capture_enabled) {`)
+   if (pdev->settings.gpu_capture_immediately) {`)
     .replace('   /* Geometry heap */', `   if (dev->atomic64_locks)
       kk_destroy_bo(dev, dev->atomic64_locks);
 

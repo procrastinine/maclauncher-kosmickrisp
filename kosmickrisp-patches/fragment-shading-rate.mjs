@@ -203,8 +203,8 @@ kk_nir_lower_fs_per_vertex_inputs(`);
       }
    }
    const struct kk_compile_options compile_options = {`);
-    s = s.replace('      result =\n         kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,\n                           state, &compile_options, pAllocator, &shaders[i]);',
-      '      struct kk_compile_options stage_options = compile_options;\n      stage_options.vrs_source = vrs_sources[i];\n      vrs_sources[i] = NULL;\n      result =\n         kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,\n                           state, &stage_options, pAllocator, &shaders[i]);');
+    s = s.replace('      result =\n         kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,\n                           state, &compile_options, pAllocator, &shaders[i], apply_wa19);',
+      '      struct kk_compile_options stage_options = compile_options;\n      stage_options.vrs_source = vrs_sources[i];\n      vrs_sources[i] = NULL;\n      result =\n         kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,\n                           state, &stage_options, pAllocator, &shaders[i], apply_wa19);');
     s = s.replace('         for (uint32_t j = i + 1; j < total_shaders; j++)\n            ralloc_free(nir_shaders[j]);',
       '         for (uint32_t j = i + 1; j < total_shaders; j++) {\n            ralloc_free(nir_shaders[j]);\n            ralloc_free(vrs_sources[j]);\n         }');
     s = s.replace('      for (uint32_t i = 0; i < total_shaders; i++)\n         ralloc_free(nir_shaders[i]);',
@@ -248,8 +248,8 @@ ${body}}
          robustness, pixel_envelope);
 ` + s.slice(end);
     s = s.replace('static VkResult\nkk_compile_shader(', helper + 'static VkResult\nkk_compile_shader(');
-    s = s.replace('   mesa_shader_stage stage = nir->info.stage;\n   shader =',
-      '   mesa_shader_stage stage = nir->info.stage;\n   bool vrs_captured_required = false;\n   shader =');
+    s = s.replace('   mesa_shader_stage stage = nir->info.stage;\n   mesa_shader_stage next_stage = nir->info.next_stage;\n   shader =',
+      '   mesa_shader_stage stage = nir->info.stage;\n   mesa_shader_stage next_stage = nir->info.next_stage;\n   bool vrs_captured_required = false;\n   shader =');
     const old = `      if (kk_polygon_regular_possible(dev, state) || opts->poly_layer_replay)
          kk_compile_msl(pdev, point_fs, state, &shader->polygon[3]);
       else

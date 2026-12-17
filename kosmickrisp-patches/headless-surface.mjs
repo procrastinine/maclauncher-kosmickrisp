@@ -30,7 +30,7 @@ struct wsi_base_image_params {`);
   edit('wsi_common.c', '   switch (params->image_type) {', `   switch (params->image_type) {
    case WSI_IMAGE_TYPE_HEADLESS:
       return WSI_SWAPCHAIN_NO_BLIT;`);
-  edit('wsi_common.c', '   info->color_space = pCreateInfo->imageColorSpace;\n\n   switch (params->image_type) {', `   info->color_space = pCreateInfo->imageColorSpace;
+  edit('wsi_common.c', '   info->image_type = params->image_type;\n\n   switch (params->image_type) {', `   info->image_type = params->image_type;
 
    switch (params->image_type) {
 #ifndef _WIN32

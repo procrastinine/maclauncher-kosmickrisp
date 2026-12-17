@@ -35,6 +35,6 @@ export function apply({base: sourceRoot, edits}) {
   edit('src/kosmickrisp/vulkan/kk_physical_device.c', s => s
     .replace('static uint32_t\nkk_get_vk_version()',
              '#include "kk_attachment_device.h"\n\nstatic uint32_t\nkk_get_vk_version()')
-    .replace('   kk_get_device_features(pdev, &supported_extensions, &supported_features);',
-             '   kk_get_device_features(pdev, &supported_extensions, &supported_features);\n   kk_attachment_device_features(pdev, &supported_extensions, &supported_features);'));
+    .replace('   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);',
+             '   kk_get_device_features(&pdev->info, instance, &supported_extensions,\n                          &supported_features);\n   kk_attachment_device_features(pdev, &supported_extensions, &supported_features);'));
 }

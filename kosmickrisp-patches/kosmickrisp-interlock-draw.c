@@ -112,7 +112,7 @@ kk_interlock_attachment_init(const struct kk_attachment *attachment,
    out->render = mtl_retain(view->planes[0].mtl_handle_render);
    out->level = layout.base_level;
    out->layer = layout.base_array_layer;
-   out->read = mtl_new_texture_view_with(out->render, &layout);
+   out->read = mtl_new_texture_view_with(out->render, &layout, true);
    return out->render && out->read;
 }
 

@@ -78,8 +78,8 @@ static_assert(sizeof(struct kk_sampled_image_descriptor)`));
 bool
 kk_nir_lower_descriptors(`));
   edit('src/kosmickrisp/vulkan/kk_shader.c', (s, replace) => {
-    s = s.replace('   if (feats->minLod)\n',
-      '   if (feats->samplerFilterMinmax)\n      key |= BITFIELD_BIT(KK_FEAT_SAMPLER_MINMAX);\n   if (feats->minLod)\n');
+    s = s.replace('   /* Emulated in shader on M5 and below */\n   if (feats->minLod && pdev->info.gpu_apple_family < 11)\n',
+      '   if (feats->samplerFilterMinmax)\n      key |= BITFIELD_BIT(KK_FEAT_SAMPLER_MINMAX);\n   /* Emulated in shader on M5 and below */\n   if (feats->minLod && pdev->info.gpu_apple_family < 11)\n');
     s = s.replace('   if (features & BITFIELD_BIT(KK_FEAT_IMAGE_VIEW_MIN_LOD))\n      NIR_PASS(_, nir, kk_nir_lower_image_view_min_lod);\n', '');
     return s.replace('   if (features & BITFIELD_BIT(KK_FEAT_CUSTOM_BORDER))\n',
       `   if (features & BITFIELD_BIT(KK_FEAT_IMAGE_VIEW_MIN_LOD))

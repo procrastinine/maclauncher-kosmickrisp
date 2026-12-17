@@ -14,13 +14,13 @@ export function apply({edit, edits}) {
   edit("src/kosmickrisp/vulkan/kk_device.c", source => source
     .replace("\n#include \"kk_device.h\"\n#include \"kk_perf.h\"\n#include \"kk_sampler.h\"\n#include \"kk-sampler-cap-keys.h\"\n#include \"kk_bo.h\"\n",
       () => "\n#include \"kk_device.h\"\n#include \"kk_perf.h\"\n#include \"kk_frame_capture.h\"\n#include \"kk_sampler.h\"\n#include \"kk-sampler-cap-keys.h\"\n#include \"kk_bo.h\"\n")
-    .replace("      mtl_start_gpu_capture(dev->mtl_handle, capture_directory);\n   }\n\n   *pDevice = kk_device_to_handle(dev);\n\n   return VK_SUCCESS;\n",
-      () => "      mtl_start_gpu_capture(dev->mtl_handle, capture_directory);\n   }\n\n   kk_frame_capture_init(dev);\n   *pDevice = kk_device_to_handle(dev);\n\n   return VK_SUCCESS;\n"));
+    .replace("      mtl_start_gpu_capture(dev->mtl_handle, pdev->settings.gpu_capture_dir);\n      dev->gpu_capture_active = true;\n   }\n\n   *pDevice = kk_device_to_handle(dev);\n\n   return VK_SUCCESS;\n",
+      () => "      mtl_start_gpu_capture(dev->mtl_handle, pdev->settings.gpu_capture_dir);\n      dev->gpu_capture_active = true;\n   }\n\n   kk_frame_capture_init(dev);\n   *pDevice = kk_device_to_handle(dev);\n\n   return VK_SUCCESS;\n"));
   edit("src/kosmickrisp/vulkan/kk_device.h", source => source
     .replace("struct kk_buffer;\nstruct kk_bo;\nstruct kk_physical_device;\nstruct vk_pipeline_cache;\nstruct kk_perf;\n\n",
       () => "struct kk_buffer;\nstruct kk_bo;\nstruct kk_physical_device;\nstruct kk_frame_capture;\nstruct vk_pipeline_cache;\nstruct kk_perf;\n\n")
-    .replace("   struct kk_bo *interlock_guard;\n   struct kk_interlock_registry *interlock_registry;\n   util_once_flag heap_init_once;\n};\n\nVK_DEFINE_HANDLE_CASTS(kk_device, vk.base, VkDevice, VK_OBJECT_TYPE_DEVICE)\n",
-      () => "   struct kk_bo *interlock_guard;\n   struct kk_interlock_registry *interlock_registry;\n   util_once_flag heap_init_once;\n   struct kk_frame_capture *frame_capture;\n};\n\nVK_DEFINE_HANDLE_CASTS(kk_device, vk.base, VkDevice, VK_OBJECT_TYPE_DEVICE)\n"));
+    .replace("   struct kk_bo *interlock_guard;\n   struct kk_interlock_registry *interlock_registry;\n   util_once_flag heap_init_once;\n\n   bool gpu_capture_active;\n};\n\nVK_DEFINE_HANDLE_CASTS(kk_device, vk.base, VkDevice, VK_OBJECT_TYPE_DEVICE)\n",
+      () => "   struct kk_bo *interlock_guard;\n   struct kk_interlock_registry *interlock_registry;\n   util_once_flag heap_init_once;\n   struct kk_frame_capture *frame_capture;\n\n   bool gpu_capture_active;\n};\n\nVK_DEFINE_HANDLE_CASTS(kk_device, vk.base, VkDevice, VK_OBJECT_TYPE_DEVICE)\n"));
   edits.set("src/kosmickrisp/vulkan/kk_frame_capture.c", added("src/kosmickrisp/vulkan/kk_frame_capture.c"));
   edits.set("src/kosmickrisp/vulkan/kk_frame_capture.h", added("src/kosmickrisp/vulkan/kk_frame_capture.h"));
   edit("src/kosmickrisp/vulkan/meson.build", source => source

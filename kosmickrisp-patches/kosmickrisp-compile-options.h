@@ -12,6 +12,7 @@ struct kk_compile_options {
    bool independent_interface;
    bool mesh_queries;
    const struct nir_to_msl_options *msl_custom;
+   bool apply_wa19;
 };
 
 #endif

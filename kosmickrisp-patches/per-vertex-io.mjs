@@ -477,6 +477,7 @@ extern enum kk_debug kk_mesa_debug_flags;
     s = s.replace(`#include "kk_descriptor_set_layout.h"
 #include "kk_device.h"
 #include "kk_format.h"
+#include "kk_instance.h"
 #include "kk_nir_lower_vbo.h"
 #include "kk_physical_device.h"
 #include "kk_sampler.h"
@@ -545,14 +546,14 @@ struct kk_vs_key {
                   const struct vk_pipeline_robustness_state *robustness,
                   const struct vk_graphics_pipeline_state *state,
                   const VkAllocationCallbacks *pAllocator,
-                  struct kk_shader **shader_out)
+                  struct kk_shader **shader_out, bool apply_wa19)
 {
 `, `                  struct kk_shader *prev_stage,
                   const struct vk_pipeline_robustness_state *robustness,
                   const struct vk_graphics_pipeline_state *state,
                   const struct kk_per_vertex_map *per_vertex_map,
                   const VkAllocationCallbacks *pAllocator,
-                  struct kk_shader **shader_out)
+                  struct kk_shader **shader_out, bool apply_wa19)
 {
 `);
     s = s.replace(`   }
@@ -640,14 +641,14 @@ struct kk_vs_key {
     s = s.replace(`   struct kk_shader *shader = NULL;
    nir_shader_gather_info(nir, nir_shader_get_entrypoint(nir));
    VkResult result =
-      kk_compile_shader(dev, nir, NULL, &rs_none, NULL, alloc, &shader);
+      kk_compile_shader(dev, nir, NULL, &rs_none, NULL, alloc, &shader, false);
    if (result != VK_SUCCESS)
       return result;
 
 `, `   struct kk_shader *shader = NULL;
    nir_shader_gather_info(nir, nir_shader_get_entrypoint(nir));
    VkResult result =
-      kk_compile_shader(dev, nir, NULL, &rs_none, NULL, NULL, alloc, &shader);
+      kk_compile_shader(dev, nir, NULL, &rs_none, NULL, NULL, alloc, &shader, false);
    if (result != VK_SUCCESS)
       return result;
 
@@ -669,18 +670,18 @@ struct kk_vs_key {
    const struct vk_pipeline_robustness_state *vertex_robustness = &rs_none;
 `);
     s = s.replace(`   nir_opt_varyings_bulk(nir_shaders, total_shaders, true, UINT32_MAX,
-                         UINT32_MAX, nir_opts, NULL);
+                         UINT32_MAX, nir_opts, NULL, NULL);
 
    for (uint32_t i = 0; i < total_shaders; i++) {
       struct kk_shader *prev_stage = i > 0 ? shaders[i - 1] : NULL;
       result =
          kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,
-                           state, pAllocator, &shaders[i]);
+                           state, pAllocator, &shaders[i], apply_wa19);
 
       if (result != VK_SUCCESS) {
          /* Clean up all the shaders before this point */
 `, `   nir_opt_varyings_bulk(nir_shaders, total_shaders, true, UINT32_MAX,
-                         UINT32_MAX, nir_opts, NULL);
+                         UINT32_MAX, nir_opts, NULL, NULL);
 
    struct kk_per_vertex_map per_vertex_map = {0};
    if (state && total_shaders >= 2u &&
@@ -705,7 +706,7 @@ struct kk_vs_key {
       struct kk_shader *prev_stage = i > 0 ? shaders[i - 1] : NULL;
       result =
          kk_compile_shader(dev, nir_shaders[i], prev_stage, vertex_robustness,
-                           state, &per_vertex_map, pAllocator, &shaders[i]);
+                           state, &per_vertex_map, pAllocator, &shaders[i], apply_wa19);
 
       if (result != VK_SUCCESS) {
          /* Clean up all the shaders before this point */

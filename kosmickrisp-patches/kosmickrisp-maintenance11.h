@@ -38,7 +38,7 @@ kk_image_view_init_alias(struct kk_device *dev, struct kk_image_view *view, uint
    alias.view_type = array ? VK_IMAGE_VIEW_TYPE_2D : VK_IMAGE_VIEW_TYPE_2D_ARRAY;
    if (view->vk.usage & VK_IMAGE_USAGE_SAMPLED_BIT) {
       view->planes[plane].mtl_handle_sampled_alias =
-         mtl_new_texture_view_with(image, &alias);
+         mtl_new_texture_view_with(image, &alias, true);
       if (!view->planes[plane].mtl_handle_sampled_alias)
          return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
       view->planes[plane].sampled_alias_gpu_resource_id =
@@ -50,7 +50,7 @@ kk_image_view_init_alias(struct kk_device *dev, struct kk_image_view *view, uint
    }
    if (view->vk.usage & VK_IMAGE_USAGE_STORAGE_BIT) {
       view->planes[plane].mtl_handle_storage_alias =
-         mtl_new_texture_view_with(image, &alias);
+         mtl_new_texture_view_with(image, &alias, true);
       if (!view->planes[plane].mtl_handle_storage_alias)
          return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
       view->planes[plane].storage_alias_gpu_resource_id =

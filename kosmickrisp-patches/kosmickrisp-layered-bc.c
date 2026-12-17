@@ -144,7 +144,7 @@ kk_layered_bc_view_init(struct kk_device *dev, struct kk_image_view *view)
           * Both IDs refer to this same physical one-layer alias. */
          struct kk_view_layout plain = selected;
          plain.view_type = VK_IMAGE_VIEW_TYPE_2D;
-         entry->storage_plain = mtl_new_texture_view_with(layer->storage, &plain);
+         entry->storage_plain = mtl_new_texture_view_with(layer->storage, &plain, true);
          if (!entry->storage_plain)
             return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
          storage[l].image_gpu_resource_id =

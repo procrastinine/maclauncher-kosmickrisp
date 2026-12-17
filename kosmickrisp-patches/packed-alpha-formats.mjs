@@ -10,8 +10,8 @@ export function apply({edit}) {
     .replaceAll('MTL_FMT_FCBMRS(16)', 'MTL_FMT_ALL_NO_ATOMIC(16)')
     .replaceAll(/(MTL_FMT_ALL_NO_ATOMIC\(16\),\s*)MTL_FMT_TB_NONE/g, '$1MTL_FMT_TB_WR'));
   edit('src/kosmickrisp/bridge/mtl_texture.m', s => s.replace(
-    '      MTLTextureType type = mtl_texture_view_type(layout->view_type, layout->sample_count_sa);',
-    '      MTLTextureType type = tex.textureType == MTLTextureTypeTextureBuffer ?\n' +
+    '      desc.textureType = mtl_texture_view_type(layout->view_type, layout->sample_count_sa);',
+    '      desc.textureType = tex.textureType == MTLTextureTypeTextureBuffer ?\n' +
     '         MTLTextureTypeTextureBuffer :\n' +
     '         mtl_texture_view_type(layout->view_type, layout->sample_count_sa);'));
   edit('src/kosmickrisp/bridge/mtl_buffer.m', s => s
@@ -43,7 +43,7 @@ mtl_new_texture_descriptor`)
             .swizzle = {.red = layout->swizzle.red, .green = layout->swizzle.green,
                         .blue = layout->swizzle.blue, .alpha = layout->swizzle.alpha},
          };
-         mtl_texture *swizzled = mtl_new_texture_view_with(texture, &view);
+         mtl_texture *swizzled = mtl_new_texture_view_with(texture, &view, true);
          [texture release];
          return swizzled;
       }
