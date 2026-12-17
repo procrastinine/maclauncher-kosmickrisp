@@ -30684,6 +30684,52 @@
           "dEQP-VK.geometry.*"
         ]
       }
+    },
+    "keep-the-line-sub-pixel-step-to-mesh-pipelines": {
+      "id": "keep-the-line-sub-pixel-step-to-mesh-pipelines",
+      "kind": "correction",
+      "title": "Keep the line sub-pixel step to mesh pipelines",
+      "module": "keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan command recording",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "docs/drivers/kosmickrisp/features.rst",
+        "src/kosmickrisp/vulkan/kk_cmd_draw.c"
+      ],
+      "functions": [
+        "kk_flush_vp_state",
+        "kk_flush_gfx_state"
+      ],
+      "dependencies": [
+        "draw-default-mode-lines-one-sub-pixel-step"
+      ],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "default-mode lines drawn natively"
+        ],
+        "description": "The one sub-pixel viewport step for default-mode lines now applies to mesh pipelines only, where mesh_shader.ext.misc.max_lines needs a downward line to cover its last row. A line from the vertex pipeline on a pixel row boundary keeps Metal's row above it, which is the row the Vulkan reference rasterizer chooses for a horizontal line. Before, the step moved such a line to the row below, and the depth compare_ops line_list cases found its depth one row off. The viewport is flushed again when the vertex or mesh shader changes, because the step depends on the bound pipeline kind."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Metal places line endpoints on pixel row boundaries in the row below, or the mesh line path draws its lines with explicit Bresenham coverage."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": [
+          "dEQP-VK.pipeline.*.depth.*line_list*",
+          "dEQP-VK.mesh_shader.ext.misc.*",
+          "dEQP-VK.rasterization.*"
+        ]
+      }
     }
   }
 }
