@@ -644,6 +644,7 @@ const modules = [
   './skip-culled-unrolls-and-redundant-restart-scans.mjs',
   './release-compute-precompiled-nir-and-blob-slack.mjs',
   './key-fragment-shaders-by-their-input-attachment-color-map.mjs',
+  './keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));

@@ -4,6 +4,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [keep-geometry-mesh-varyings-within-the-metal-mesh-limit](keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs) | correction | Keep geometry mesh varyings within the Metal mesh limit | modifying |
 | [key-fragment-shaders-by-their-input-attachment-color-map](key-fragment-shaders-by-their-input-attachment-color-map.mjs) | correction | Key fragment shaders by their input attachment color map | modifying |
 | [split-native-command-buffers-every-4096-encoders](split-native-command-buffers-every-4096-encoders.mjs) | correction | Split native command buffers every 4096 encoders | modifying |
 | [isolate-meta-set-zero-push-descriptors](isolate-meta-set-zero-push-descriptors.mjs) | correction | Isolate set zero during internal blits and resolves | modifying |
