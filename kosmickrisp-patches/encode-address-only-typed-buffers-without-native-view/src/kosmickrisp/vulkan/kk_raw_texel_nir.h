@@ -188,6 +188,201 @@ kk_raw_format_dispatch(nir_builder *b, nir_def *format,
       nir_if_phi(b, then_value, else_value);
 }
 
+/* An address-only record names its format only at run time. Expanding every
+ * candidate format with its own unit loads, residency checks and conversion
+ * made one typed access about 10 KB of MSL per format: 420 KB for the 39 float
+ * read formats, and 12 MB for an Unreal vertex shader with 24 such loads,
+ * which Apple's Metal compiler aborts on. The generic path selects the texel
+ * size and unit once, moves the bytes once per unit size, and keeps only the
+ * per-format packing and unpacking inside the format chain. */
+#define KK_RAW_MAX_UNIT 4u
+
+static nir_def *
+kk_raw_unit_resident_at(nir_builder *b, const struct kk_raw_texel_access *op,
+                        nir_def *texel_bytes, unsigned offset, unsigned size)
+{
+   nir_def *map = nir_pack_64_2x32_split(b, nir_channel(b, op->tail, 0),
+                                          nir_channel(b, op->tail, 1));
+   nir_def *byte = nir_iadd_imm(b,
+      nir_iadd(b, nir_imul(b, nir_u2u64(b, op->coord), nir_u2u64(b, texel_bytes)),
+               nir_u2u64(b, nir_channel(b, op->tail, 2))), offset);
+   nir_def *shifted = nir_bcsel(b, nir_ine_imm(b, map, 0),
+      nir_iadd(b, map, nir_ushr_imm(b, byte, 16)), nir_imm_int64(b, 0));
+   nir_def *metadata = nir_vec4(b, nir_unpack_64_2x32_split_x(b, shifted),
+      nir_unpack_64_2x32_split_y(b, shifted),
+      nir_u2u32(b, nir_iand_imm(b, byte, 65535)), nir_imm_int(b, size));
+   return kk_nir_sparse_buffer_resident(b, metadata, nir_imm_int(b, 0));
+}
+
+/* bytes | unit << 8 of the selected format. Any other format value is 0: no
+ * byte is read or written for it. */
+static nir_def *
+kk_raw_select_shape(nir_builder *b, nir_def *format,
+                    const enum pipe_format *formats, unsigned count)
+{
+   nir_def *shape = nir_imm_int(b, 0);
+   for (unsigned i = count; i-- > 0;) {
+      nir_def *value = nir_imm_int(b, util_format_get_blocksize(formats[i]) |
+                                      kk_raw_texel_unit(formats[i]) << 8);
+      shape = nir_bcsel(b, nir_ieq_imm(b, format, formats[i]), value, shape);
+   }
+   return shape;
+}
+
+/* Bytes [offset, offset + unit) of the texel, if offset is below its size. */
+static nir_def *
+kk_raw_read_part(nir_builder *b, const struct kk_raw_texel_access *op,
+                 nir_def *address, nir_def *bytes, unsigned offset, unsigned unit)
+{
+   nir_if *inside = nir_push_if(b, nir_ult(b, nir_imm_int(b, offset), bytes));
+   nir_if *present = nir_push_if(b, kk_raw_unit_resident_at(b, op, bytes, offset, unit));
+   nir_def *value = nir_load_global(b, 1, unit * 8, nir_iadd_imm(b, address, offset),
+      .align_mul = unit, .access = op->access & ~ACCESS_CAN_SPECULATE);
+   nir_push_else(b, present);
+   nir_def *zero = nir_imm_intN_t(b, 0, unit * 8);
+   nir_pop_if(b, present);
+   value = nir_u2u32(b, nir_if_phi(b, value, zero));
+   nir_push_else(b, inside);
+   nir_def *outside = nir_imm_int(b, 0);
+   nir_pop_if(b, inside);
+   return nir_if_phi(b, value, outside);
+}
+
+/* Four little-endian texel words read in units of `unit` bytes. */
+static nir_def *
+kk_raw_read_words(nir_builder *b, const struct kk_raw_texel_access *op,
+                  nir_def *address, nir_def *bytes, nir_def *unit,
+                  const unsigned max_bytes[KK_RAW_MAX_UNIT + 1], unsigned unit_mask)
+{
+   const unsigned u = util_last_bit(unit_mask) - 1;
+   unit_mask &= ~BITFIELD_BIT(u);
+   nir_if *choice = unit_mask ? nir_push_if(b, nir_ieq_imm(b, unit, u)) : NULL;
+   nir_def *words[4] = {
+      nir_imm_int(b, 0), nir_imm_int(b, 0), nir_imm_int(b, 0), nir_imm_int(b, 0),
+   };
+   for (unsigned offset = 0; offset < max_bytes[u]; offset += u) {
+      nir_def *part = kk_raw_read_part(b, op, address, bytes, offset, u);
+      words[offset / 4] = nir_ior(b, words[offset / 4],
+                                  nir_ishl_imm(b, part, (offset % 4) * 8));
+   }
+   nir_def *value = nir_vec(b, words, 4);
+   if (!choice)
+      return value;
+   nir_push_else(b, choice);
+   nir_def *other = kk_raw_read_words(b, op, address, bytes, unit, max_bytes, unit_mask);
+   nir_pop_if(b, choice);
+   return nir_if_phi(b, value, other);
+}
+
+/* Unpack the selected format from texel words, then shape it like the result. */
+static nir_def *
+kk_raw_decode_dispatch(nir_builder *b, nir_def *format, nir_def *words,
+                       const struct kk_raw_texel_access *op,
+                       const enum pipe_format *formats, unsigned count)
+{
+   const unsigned colors = op->components - op->sparse_result;
+   if (!count)
+      return nir_undef(b, colors, op->bits);
+   nir_if *choice = count > 1 ? nir_push_if(b, nir_ieq_imm(b, format, formats[0])) : NULL;
+   nir_def *value = nir_format_unpack_rgba(b, nir_trim_vector(b, words,
+      DIV_ROUND_UP(util_format_get_blocksize(formats[0]), 4)), formats[0]);
+   if (op->bits != 32)
+      value = nir_alu_type_get_base_type(op->type) == nir_type_float
+         ? nir_f2fN(b, value, op->bits) : nir_u2uN(b, value, op->bits);
+   value = nir_trim_vector(b, value, colors);
+   if (!choice)
+      return value;
+   nir_push_else(b, choice);
+   nir_def *other = kk_raw_decode_dispatch(b, format, words, op, formats + 1, count - 1);
+   nir_pop_if(b, choice);
+   return nir_if_phi(b, value, other);
+}
+
+/* Pack the data for the selected format into four texel words. */
+static nir_def *
+kk_raw_encode_dispatch(nir_builder *b, nir_def *format, nir_def *color,
+                       const enum pipe_format *formats, unsigned count)
+{
+   if (!count)
+      return nir_imm_zero(b, 4, 32);
+   nir_if *choice = count > 1 ? nir_push_if(b, nir_ieq_imm(b, format, formats[0])) : NULL;
+   nir_def *packed = nir_format_pack_rgba(b, formats[0], color);
+   nir_def *words[4];
+   for (unsigned i = 0; i < 4; ++i)
+      words[i] = i < packed->num_components ? nir_channel(b, packed, i) : nir_imm_int(b, 0);
+   nir_def *value = nir_vec(b, words, 4);
+   if (!choice)
+      return value;
+   nir_push_else(b, choice);
+   nir_def *other = kk_raw_encode_dispatch(b, format, color, formats + 1, count - 1);
+   nir_pop_if(b, choice);
+   return nir_if_phi(b, value, other);
+}
+
+static void
+kk_raw_write_words(nir_builder *b, const struct kk_raw_texel_access *op,
+                   nir_def *address, nir_def *bytes, nir_def *unit, nir_def *words,
+                   const unsigned max_bytes[KK_RAW_MAX_UNIT + 1], unsigned unit_mask)
+{
+   const unsigned u = util_last_bit(unit_mask) - 1;
+   unit_mask &= ~BITFIELD_BIT(u);
+   nir_if *choice = unit_mask ? nir_push_if(b, nir_ieq_imm(b, unit, u)) : NULL;
+   for (unsigned offset = 0; offset < max_bytes[u]; offset += u) {
+      nir_if *inside = nir_push_if(b, nir_ult(b, nir_imm_int(b, offset), bytes));
+      nir_def *word = nir_ushr_imm(b, nir_channel(b, words, offset / 4), (offset % 4) * 8);
+      nir_if *present = nir_push_if(b, kk_raw_unit_resident_at(b, op, bytes, offset, u));
+      nir_store_global(b, nir_u2uN(b, word, u * 8), nir_iadd_imm(b, address, offset),
+         .align_mul = u, .access = op->access, .write_mask = 1);
+      nir_pop_if(b, present);
+      nir_pop_if(b, inside);
+   }
+   if (!choice)
+      return;
+   nir_push_else(b, choice);
+   kk_raw_write_words(b, op, address, bytes, unit, words, max_bytes, unit_mask);
+   nir_pop_if(b, choice);
+}
+
+/* Reads and writes of 8- to 32-bit channels for a run-time format. */
+static nir_def *
+kk_raw_generic_access(nir_builder *b, nir_def *format,
+                      const struct kk_raw_texel_access *op,
+                      const enum pipe_format *formats, unsigned count)
+{
+   unsigned max_bytes[KK_RAW_MAX_UNIT + 1] = {0}, unit_mask = 0;
+   for (unsigned i = 0; i < count; ++i) {
+      const unsigned unit = kk_raw_texel_unit(formats[i]);
+      assert(unit && unit <= KK_RAW_MAX_UNIT);
+      unit_mask |= BITFIELD_BIT(unit);
+      max_bytes[unit] = MAX2(max_bytes[unit], util_format_get_blocksize(formats[i]));
+   }
+   nir_def *shape = kk_raw_select_shape(b, format, formats, count);
+   nir_def *bytes = nir_iand_imm(b, shape, 0xff);
+   nir_def *unit = nir_ushr_imm(b, shape, 8);
+   nir_def *address = nir_iadd(b, op->base,
+      nir_imul(b, nir_u2u64(b, op->coord), nir_u2u64(b, bytes)));
+   if (op->operation == KK_RAW_TEXEL_WRITE) {
+      const nir_alu_type base_type = nir_alu_type_get_base_type(op->type);
+      nir_def *color = base_type == nir_type_float ? nir_f2f32(b, op->data) :
+         base_type == nir_type_int ? nir_i2i32(b, op->data) : nir_u2u32(b, op->data);
+      nir_def *words = kk_raw_encode_dispatch(b, format, color, formats, count);
+      kk_raw_write_words(b, op, address, bytes, unit, words, max_bytes, unit_mask);
+      return NULL;
+   }
+   nir_def *words = kk_raw_read_words(b, op, address, bytes, unit, max_bytes, unit_mask);
+   nir_def *value = kk_raw_decode_dispatch(b, format, words, op, formats, count);
+   if (op->sparse_result) {
+      const unsigned colors = op->components - 1;
+      nir_def *parts[5];
+      for (unsigned c = 0; c < colors; ++c)
+         parts[c] = nir_channel(b, value, c);
+      nir_def *resident = kk_nir_sparse_buffer_resident(b, op->tail, op->coord);
+      parts[colors] = nir_u2uN(b, nir_b2i32(b, nir_inot(b, resident)), op->bits);
+      value = nir_vec(b, parts, op->components);
+   }
+   return value;
+}
+
 static nir_def *
 kk_raw_access(nir_builder *b, nir_def *word, nir_def *count,
                enum pipe_format known, const struct kk_raw_texel_access *op)
@@ -207,8 +402,11 @@ kk_raw_access(nir_builder *b, nir_def *word, nir_def *count,
             formats[n++] = f;
       }
       assert(n > 0);
-      value = kk_raw_format_dispatch(b,
-         nir_iand_imm(b, word, KK_TEXEL_BUFFER_FORMAT_MASK), op, formats, n);
+      nir_def *format = nir_iand_imm(b, word, KK_TEXEL_BUFFER_FORMAT_MASK);
+      const bool generic = n > 1 && op->bits != 64 &&
+         (op->operation == KK_RAW_TEXEL_READ || op->operation == KK_RAW_TEXEL_WRITE);
+      value = generic ? kk_raw_generic_access(b, format, op, formats, n)
+                      : kk_raw_format_dispatch(b, format, op, formats, n);
    }
    nir_push_else(b, bounds);
    nir_def *zero = NULL;
