@@ -30486,6 +30486,51 @@
         ]
       }
     },
+    "keep-geometry-mesh-draws-in-the-render-pass": {
+      "id": "keep-geometry-mesh-draws-in-the-render-pass",
+      "kind": "correction",
+      "title": "Keep geometry mesh draws in the render pass",
+      "module": "keep-geometry-mesh-draws-in-the-render-pass.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan command recording",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_cmd_draw.c",
+        "src/kosmickrisp/vulkan/kk_gs_mesh_command.h"
+      ],
+      "functions": [
+        "kk_order_vertex_inputs_for_compute",
+        "kk_draw_one_view",
+        "kk_draw_gs_mesh"
+      ],
+      "dependencies": [
+        "lower-bounded-raster-geometry-to-object-and-mesh"
+      ],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "geometry shaders drawn through their mesh alternative"
+        ],
+        "description": "Upstream orders vertex-input writes before compute work for every geometry shader draw, which opens a compute encoder and ends the render pass. A geometry shader with a mesh alternative draws in the render pass, so the ordering is issued only when a draw falls back to the compute geometry path, and the mesh draw flushes the graphics state again when earlier compute work in the draw ended the render pass. Before, the mesh draw ran in a restarted render pass without its graphics state."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "The mesh alternative for geometry shaders is no longer used."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": [
+          "dEQP-VK.geometry.*"
+        ]
+      }
+    },
     "keep-geometry-mesh-varyings-within-the-metal-mesh-limit": {
       "id": "keep-geometry-mesh-varyings-within-the-metal-mesh-limit",
       "kind": "correction",

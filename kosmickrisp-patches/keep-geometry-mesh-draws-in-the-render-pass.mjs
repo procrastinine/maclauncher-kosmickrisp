@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: MIT
+// Keep geometry mesh draws in the render pass.
+export const id = "keep-geometry-mesh-draws-in-the-render-pass";
+export function apply({edit}) {
+  edit("src/kosmickrisp/vulkan/kk_cmd_draw.c", source => source
+    .replace("static void\nkk_draw_one_view(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)\n",
+      () => "/* Orders earlier writes to vertex inputs, including the stages chained to the\n * vertex stage, before compute work that reads them. */\nstatic void\nkk_order_vertex_inputs_for_compute(struct kk_cmd_buffer *cmd,\n                                   enum mtl_stages stages)\n{\n   struct mtl_compute_encoder *enc = cs_get_compute(cmd);\n   KK_CMD_BARRIER(cmd, mtl_barrier_after_queue_stages, enc, stages, MTL_STAGE_DISPATCH,\n                  MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);\n   enum mtl_stages used_stages = mtl_compute_used_stages(cmd->metal.compute);\n   if (stages & used_stages)\n      KK_CMD_BARRIER(cmd, mtl_barrier_after_encoder_stages, enc, stages & used_stages,\n                     MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);\n}\n\nstatic void\nkk_draw_one_view(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)\n")
+    .replace("   if (draw_requires_unroll || mesa_prim_has_adjacency(data->prim) || tess ||\n       geom) {\n      /* Do a barrier here because the vertex shader is now executed as a\n",
+      () => "   /* A geometry shader with a mesh alternative draws in the render pass, where\n    * its object and mesh stages read the vertex inputs. The compute ordering\n    * below is issued for it only when a draw falls back to the compute\n    * geometry path, so the mesh draws keep the render pass open. */\n   bool gs_mesh_first = geom && !tess && vs->gs_mesh && !data->restart &&\n      !data->indirect && !mesa_prim_has_adjacency(data->prim);\n   enum mtl_stages gs_vertex_chain = 0u;\n   if (draw_requires_unroll || mesa_prim_has_adjacency(data->prim) || tess ||\n       (geom && !gs_mesh_first)) {\n      /* Do a barrier here because the vertex shader is now executed as a\n")
+    .replace("   /* Only clear VERTEX chain stages after unroll and emulated stage barrier.\n",
+      () => "   if (gs_mesh_first)\n      gs_vertex_chain = MTL_STAGE_VERTEX |\n         cmd->barrier.chained_stages[mtl_stage_to_index(MTL_STAGE_VERTEX)];\n\n   /* Only clear VERTEX chain stages after unroll and emulated stage barrier.\n")
+    .replace("         if (vs->gs_mesh &&\n             kk_draw_gs_mesh(cmd, vs, data, &draw_data, i + gfx->indirect_draw_id))\n            continue;\n",
+      () => "         if (vs->gs_mesh &&\n             kk_draw_gs_mesh(cmd, vs, data, &draw_data, i + gfx->indirect_draw_id))\n            continue;\n         if (gs_vertex_chain) {\n            kk_order_vertex_inputs_for_compute(cmd, gs_vertex_chain);\n            gs_vertex_chain = 0u;\n         }\n"));
+  edit("src/kosmickrisp/vulkan/kk_gs_mesh_command.h", source => source
+    .replace("   mtl_render_encoder *enc = cs_get_render(cmd);\n   mtl_render_set_pipeline_state(enc, pipeline);\n",
+      () => "   /* Earlier compute work in this draw ended the render pass; the restarted\n    * pass needs the graphics state again. */\n   if (cmd->state.gfx.need_to_start_render_pass)\n      kk_flush_gfx_state(cmd);\n   mtl_render_encoder *enc = cs_get_render(cmd);\n   mtl_render_set_pipeline_state(enc, pipeline);\n"));
+}

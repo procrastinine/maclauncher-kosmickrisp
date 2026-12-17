@@ -640,6 +640,7 @@ const modules = [
   './skip-culled-unrolls-and-redundant-restart-scans.mjs',
   './release-compute-precompiled-nir-and-blob-slack.mjs',
   './key-fragment-shaders-by-their-input-attachment-color-map.mjs',
+  './keep-geometry-mesh-draws-in-the-render-pass.mjs',
   './keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs',
   './keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs',
   './present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs',
