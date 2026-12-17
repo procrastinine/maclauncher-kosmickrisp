@@ -118,8 +118,8 @@ kk_upload_descriptor_root(struct kk_cmd_buffer *cmd,
     '   struct kk_root_descriptor_table *root = &desc->root;',
     '   struct kk_root_descriptor_table *root = &desc->root;\n   if (bind_point == VK_PIPELINE_BIND_POINT_GRAPHICS && cmd->state.gfx.generated_root) {\n      root->addr = cmd->state.gfx.generated_root;\n      desc->root_dirty = false;\n      return root->addr;\n   }'));
   edit('src/kosmickrisp/vulkan/kk_cmd_draw.c',s=>s.replace(
-    '      kk_cmd_write(cmd, (struct libkk_imm_write){\n                           addr + offsetof(struct poly_heap, bottom), 0});',
-    '      if (cmd->state.gfx.generated_heap_floor) {\n         libkk_dgc_reserve_heap(cmd, kk_grid_1d(1), true, addr, cmd->state.gfx.generated_heap_floor);\n      } else {\n         kk_cmd_write(cmd, (struct libkk_imm_write){addr + offsetof(struct poly_heap, bottom), 0});\n      }')
+    '      libkk_write_u32(cmd, kk_grid_1d(1), true,\n                      addr + offsetof(struct poly_heap, bottom), 0u);',
+    '      if (cmd->state.gfx.generated_heap_floor) {\n         libkk_dgc_reserve_heap(cmd, kk_grid_1d(1), true, addr, cmd->state.gfx.generated_heap_floor);\n      } else {\n         libkk_write_u32(cmd, kk_grid_1d(1), true,\n                         addr + offsetof(struct poly_heap, bottom), 0u);\n      }')
     .replace('#include "kk_dgc_indirect.h"','#include "kk_dgc_poly.h"\n#include "kk_dgc_indirect.h"'));
   edit('src/kosmickrisp/vulkan/kk_physical_device.c',s=>s
     .replace('   .EXT_extended_dynamic_state = true,','   .EXT_device_generated_commands = true,\n   .EXT_extended_dynamic_state = true,')

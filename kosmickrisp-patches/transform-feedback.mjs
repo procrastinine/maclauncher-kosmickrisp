@@ -267,8 +267,8 @@ kk_geometry_shader(struct kk_cmd_buffer *cmd)
       gfx->gs.index_count = params.draw.index_count;`);
  s=s.replace('         .max_indices = gs->info.geometry.max_indices,', `         .is_prefix_summing = gs->info.geometry.prefix_sum,
          .max_indices = gs->info.geometry.max_indices,`);
- const beforeMain=`   mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH,
-                                    MTL_STAGE_DISPATCH);
+ const beforeMain=`   mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH,
+                                    MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    mtl_compute_set_pipeline_state(
       enc, vs->pipeline.gfx.pre_render[pre_render_count - 1u]);`;
  s=s.replace(beforeMain, `   bool queries = false;
@@ -276,7 +276,7 @@ kk_geometry_shader(struct kk_cmd_buffer *cmd)
       queries |= gfx->xfb_query[i] || gfx->primitives_query[i];
    if (gs->info.geometry.xfb || queries) {
       if (vs->info.gs_aux_mask & BITFIELD_BIT(0)) {
-         mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH);
+         mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
          mtl_compute_set_pipeline_state(enc, vs->pipeline.gfx.gs_aux[0]);
          kk_dispatch_compute(enc, grid_gs, local_size);
       }
@@ -284,7 +284,7 @@ kk_geometry_shader(struct kk_cmd_buffer *cmd)
          libkk_prefix_sum_geometry(cmd, kk_grid_1d(1024 * gs->info.geometry.count_words), true, geometry_params);
       enc = cs_get_compute(cmd);
       if (vs->info.gs_aux_mask & BITFIELD_BIT(1)) {
-         mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH);
+         mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
          mtl_compute_set_pipeline_state(enc, vs->pipeline.gfx.gs_aux[1]);
          kk_dispatch_compute(enc, kk_grid_1d(1), (struct mtl_size){1, 1, 1});
       }

@@ -79,7 +79,7 @@ kk_barrier_scope_add(struct kk_barrier_scope *scope, VkPipelineStageFlags2 src,
     * visibility for explicit memory dependencies; internal handoffs between
     * the same native resources use Device visibility instead. */
    if (src_access || dst_access)
-      scope->visibility = MTL_VISIBILITY_RESOURCE_ALIAS;
+      scope->visibility = MTL_VISIBILITY_OPTION_RESOURCE_ALIAS;
 }
 
 static inline void
@@ -97,7 +97,7 @@ kk_barrier_scope_add_dependency(struct kk_barrier_scope *scope,
       const VkImageMemoryBarrier2 *b = &dep->pImageMemoryBarriers[i];
       ADD(b);
       if (b->oldLayout != b->newLayout)
-         scope->visibility = MTL_VISIBILITY_RESOURCE_ALIAS;
+         scope->visibility = MTL_VISIBILITY_OPTION_RESOURCE_ALIAS;
    }
    vk_foreach_struct_const(sType, ext, dep->pNext) {
       if (sType == VK_STRUCTURE_TYPE_MEMORY_RANGE_BARRIERS_INFO_KHR) {
@@ -106,7 +106,7 @@ kk_barrier_scope_add_dependency(struct kk_barrier_scope *scope,
             ADD(&ranges->pMemoryRangeBarriers[i]);
       } else {
          scope->src = scope->dst = MTL_STAGE_ALL;
-         scope->visibility = MTL_VISIBILITY_RESOURCE_ALIAS;
+         scope->visibility = MTL_VISIBILITY_OPTION_RESOURCE_ALIAS;
       }
    }
 #undef ADD

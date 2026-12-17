@@ -138,8 +138,8 @@ kk_dgc_execute_set(struct kk_cmd_buffer *cmd, bool preprocessed,
          if (!params || !kk_dgc_pipeline_encode(cmd, cs_get_compute(cmd), params, params + sizeof(state), count, true)) break;
          if (compute) {
             kk_dgc_execute_compute(cs_get_compute(cmd), icb, p.execution_range, NULL);
-            KK_CMD_BARRIER(cmd, mtl_barrier_after_encoder_stages_with_options,
-               cmd->metal.compute, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH, MTL_VISIBILITY_RESOURCE_ALIAS);
+            KK_CMD_BARRIER(cmd, mtl_barrier_after_encoder_stages,
+               cmd->metal.compute, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
          } else {
             kk_dgc_set_graphics_indirect(cmd, true);
             kk_dgc_flush_graphics(cmd);

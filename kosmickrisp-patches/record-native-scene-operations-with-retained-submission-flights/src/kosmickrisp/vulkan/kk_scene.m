@@ -118,13 +118,13 @@ static void before(void *scope, void *encoder, uint32_t kind)
 {
    (void)scope;
    if (kind == RS_VULKAN_SCENE_COMPUTE_ENCODER)
-      mtl_barrier_after_queue_stages(encoder, MTL_STAGE_ALL, MTL_STAGE_ALL);
+      mtl_barrier_after_queue_stages(encoder, MTL_STAGE_ALL, MTL_STAGE_ALL, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
 }
 static void after(void *scope, void *encoder, uint32_t kind)
 {
    (void)scope;
    if (kind == RS_VULKAN_SCENE_COMPUTE_ENCODER)
-      mtl_barrier_after_stages(encoder, MTL_STAGE_ALL, MTL_STAGE_ALL);
+      mtl_barrier_after_stages(encoder, MTL_STAGE_ALL, MTL_STAGE_ALL, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
 }
 static void resolved_encoding(struct kk_scene_record *r, RSVulkanSceneEncodingV2 *encoding, RSSceneAovs *aovs)
 {
@@ -190,7 +190,7 @@ static void scene_execute(VkCommandBuffer handle, void *data)
       (void)exception; f->result.status = RS_TEMPORAL_FAILED; f->result.encoded = 0;
    }
    mtl_compute_encoder *barrier = cs_get_compute(cmd);
-   mtl_barrier_after_queue_stages(barrier, MTL_STAGE_ALL, MTL_STAGE_ALL);
+   mtl_barrier_after_queue_stages(barrier, MTL_STAGE_ALL, MTL_STAGE_ALL, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    /* Callback-owned encoders must already be ended. The next ordinary driver
     * encoder waits on all preceding queue stages using its existing path. */
 }

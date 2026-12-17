@@ -14,8 +14,8 @@ export function apply({edit, edits}) {
   edit("src/kosmickrisp/vulkan/kk_cmd_draw.c", source => source
     .replace("   return kk_cmd_sampler_compute_pipeline(cmd, shader, pipeline);\n}\n\n#include \"kk_polygon_command.h\"\n",
       () => "   return kk_cmd_sampler_compute_pipeline(cmd, shader, pipeline);\n}\n\n/* KK_WORKAROUND_19: threadgroup storage for the indirect geometry kernels. */\nstatic void\nkk_gs_spill_memory(struct kk_cmd_buffer *cmd, mtl_compute_encoder *enc)\n{\n   const struct kk_physical_device *pdev = kk_device_physical(kk_cmd_buffer_device(cmd));\n   if (!(pdev->settings.disabled_workarounds & BITFIELD64_BIT(19)))\n      mtl_set_threadgroup_memory_length(enc, 16u, 0u);\n}\n\n#include \"kk_polygon_command.h\"\n")
-    .replace("   struct mtl_size local_size = {KK_POLY_WG_SIZE, 1, 1};\n   mtl_compute_encoder *enc = cs_get_compute(cmd);\n\n",
-      () => "   struct mtl_size local_size = {KK_POLY_WG_SIZE, 1, 1};\n   mtl_compute_encoder *enc = cs_get_compute(cmd);\n   kk_gs_spill_memory(cmd, enc);\n\n")
+    .replace("   struct mtl_size local_size = {KK_POLY_WG_SIZE, 1, 1};\n\n   KK_CMD_BARRIER(cmd, mtl_barrier_after_encoder_stages, enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH,\n",
+      () => "   struct mtl_size local_size = {KK_POLY_WG_SIZE, 1, 1};\n   kk_gs_spill_memory(cmd, enc);\n\n   KK_CMD_BARRIER(cmd, mtl_barrier_after_encoder_stages, enc, MTL_STAGE_DISPATCH, MTL_STAGE_DISPATCH,\n")
     .replace("      enc = cs_get_compute(cmd);\n      if (vs->info.gs_aux_mask & BITFIELD_BIT(1)) {\n",
       () => "      enc = cs_get_compute(cmd);\n      kk_gs_spill_memory(cmd, enc);\n      if (vs->info.gs_aux_mask & BITFIELD_BIT(1)) {\n"));
   edit("src/kosmickrisp/vulkan/kk_shader.c", source => source

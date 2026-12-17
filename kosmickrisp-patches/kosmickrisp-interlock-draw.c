@@ -165,7 +165,7 @@ kk_interlock_render_batch(struct kk_interlock_draw *p, unsigned program,
       mtl_new_render_command_encoder_with_descriptor(p->command, pass);
    mtl_release(pass);
    mtl_barrier_after_queue_stages(enc, MTL_STAGE_ALL,
-      MTL_STAGE_VERTEX | MTL_STAGE_FRAGMENT);
+      MTL_STAGE_VERTEX | MTL_STAGE_FRAGMENT, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    mtl_render_set_pipeline_state(enc, p->pipeline[program]);
    mtl_render_set_argument_table(enc, p->arguments,
       MTL_RENDER_STAGE_VERTEX | MTL_RENDER_STAGE_FRAGMENT);
@@ -279,7 +279,7 @@ kk_interlock_draw_step(struct kk_interlock_draw *p)
    if (p->primitives) {
       if (!p->primitive) {
          mtl_compute_encoder *compute = mtl_new_compute_command_encoder(p->command);
-         mtl_barrier_after_queue_stages(compute, MTL_STAGE_ALL, MTL_STAGE_DISPATCH);
+         mtl_barrier_after_queue_stages(compute, MTL_STAGE_ALL, MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
          mtl_compute_set_pipeline_state(compute, p->load);
          mtl_compute_set_argument_table(compute, p->arguments);
          mtl_dispatch_threads(compute,

@@ -181,13 +181,15 @@ const struct kk_va_format *kk_get_va_format(enum pipe_format format);`));
     .replace('         region->dstSubresource.baseArrayLayer + slice_idx;',
       `         dst_3d ? 0 : region->dstSubresource.baseArrayLayer + slice_idx;
       info.mtl_data.buffer_2d_image_size_B = dst_3d ? buffer_size_2d_B : 0;`)
-    .replace('      buffer_offset += info.buffer_slice_size_B;\n   }\n\n   return buffer_offset;',
+    .replace('      buffer_offset += info.buffer_slice_size_B;\n   }\n\n   kk_cmd_barrier_chain_clear_stage(cmd, MTL_STAGE_BLIT);\n\n   return buffer_offset;',
       `      buffer_offset += (size_t)buffer_size_2d_B * src_size.z;
       if (src_3d != dst_3d) {
          if (src_3d) src_origin.z++;
          if (dst_3d) dst_origin.z++;
       }
    }
+
+   kk_cmd_barrier_chain_clear_stage(cmd, MTL_STAGE_BLIT);
 
    return buffer_offset;`));
   edit('src/kosmickrisp/libkk/kk_query.cl', s => s + `

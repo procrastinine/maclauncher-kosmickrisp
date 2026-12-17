@@ -328,33 +328,42 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
 {
 `);
     s = s.replace(`
+   bool fs = cmd->state.shaders[MESA_SHADER_FRAGMENT];
+
+   bool draw_requires_unroll = requires_unroll(cmd, data);
+`, `
+   struct kk_shader *fs = cmd->state.shaders[MESA_SHADER_FRAGMENT];
+   bool emulates_per_vertex = fs && fs->info.fs.emulates_per_vertex_inputs;
+   bool per_vertex = !tess && !geom && emulates_per_vertex;
+
+   /* The per-vertex emulation issues its own lists. With primitive restart it
+    * splits them into a triangle list on the GPU, which is also an unroll for
+    * the compute barriers around it. */
+   bool draw_requires_unroll = per_vertex ? data->indexed && data->restart
+                                          : requires_unroll(cmd, data);
+`);
+    s = s.replace(`
    kk_update_ia_statistics(cmd, data);
 
    /* Unroll geometry. Skip draw if we fail. */
-   if (requires_unroll(cmd, data) && !kk_unroll_geometry(cmd, data))
+   if (draw_requires_unroll && !kk_unroll_geometry(cmd, data))
       return;
 
    if (!geom && mesa_prim_has_adjacency(data->prim) &&
        !kk_unroll_adjacency(cmd, data))
       return;
-
-   /* Patch lists do not restart, so only a GS fed by the input assembly needs
 `, `
    kk_update_ia_statistics(cmd, data);
 
-   struct kk_shader *fs = cmd->state.shaders[MESA_SHADER_FRAGMENT];
-   bool emulates_per_vertex = fs && fs->info.fs.emulates_per_vertex_inputs;
-   bool per_vertex = !tess && !geom && emulates_per_vertex;
-
    /* Unroll geometry. Skip draw if we fail. The per-vertex emulation issues
     * its own lists. */
-   if (!per_vertex && requires_unroll(cmd, data) &&
+   if (!per_vertex && draw_requires_unroll &&
        !kk_unroll_geometry(cmd, data, true))
       return;
 
    /* Primitive restart: split into a triangle list on the GPU, keeping the
     * Vulkan vertex order, then emulate on the list. */
-   if (per_vertex && data->indexed && data->restart &&
+   if (per_vertex && draw_requires_unroll &&
        !kk_unroll_geometry(cmd, data, false))
       return;
 
@@ -365,11 +374,8 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
        !kk_unroll_adjacency(
           cmd, data, !per_vertex && requires_unroll_flatshade(cmd, data)))
       return;
-
-   /* Patch lists do not restart, so only a GS fed by the input assembly needs
 `);
-    s = s.replace(`   if (gs_restart && !kk_convert_to_indirect_draw(cmd, data))
-      return;
+    s = s.replace(`   kk_cmd_barrier_chain_clear_stage(cmd, MTL_STAGE_VERTEX);
 
    for (uint32_t i = 0; i < data->draw_count; i++) {
       struct kk_draw_data draw_data = build_draw_data(cmd, data, i);
@@ -377,8 +383,7 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
       if (data->upload_mask)
          kk_upload_per_draw_data(cmd, data->upload_mask, i, &draw_data,
                                  gs_restart);
-`, `   if (gs_restart && !kk_convert_to_indirect_draw(cmd, data))
-      return;
+`, `   kk_cmd_barrier_chain_clear_stage(cmd, MTL_STAGE_VERTEX);
 
    uint64_t per_vertex_draws = 0u;
    if (per_vertex && data->indirect && !per_vertex_draws_raw_indirect(data)) {
@@ -391,6 +396,15 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
                             data->indirect_command.stride / sizeof(uint32_t),
                             data->indexed, data->prim);
       per_vertex_draws = out.gpu;
+      /* The rewritten draws are read as indirect arguments by the vertex
+       * stage and by later compute work. */
+      mtl_compute_encoder *enc = cs_get_compute(cmd);
+      mtl_barrier_after_stages(enc, MTL_STAGE_DISPATCH,
+                               MTL_STAGE_VERTEX | MTL_STAGE_DISPATCH,
+                               MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
+      mtl_barrier_after_encoder_stages(enc, MTL_STAGE_DISPATCH,
+                                       MTL_STAGE_DISPATCH,
+                                       MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    }
    bool per_vertex_tess = tess && !geom && emulates_per_vertex;
    bool per_vertex_gs = geom && emulates_per_vertex;
@@ -409,8 +423,7 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
          kk_finish_geometry_statistics(cmd);
       }
 
-      if (!geom && gfx->primitives_query[0]) {
-         enum mesa_prim mode = tess ? gfx->tess.prim : data->prim;
+      if (tess || geom) {
 `, `         draw_data = kk_launch_gs_prerast(cmd, data, draw_data, gs_restart);
          kk_finish_geometry_statistics(cmd);
       }
@@ -431,9 +444,8 @@ kk_draw(struct kk_cmd_buffer *cmd, struct kk_draw_command *data)
          draw_data.index.el_size_B = 0u;
       }
 
-
-      if (!geom && gfx->primitives_query[0]) {
-         enum mesa_prim mode = tess ? gfx->tess.prim : data->prim;
+      /* The barrier below also covers the per-vertex draw rewrites above. */
+      if (tess || geom) {
 `);
     return s;
   });

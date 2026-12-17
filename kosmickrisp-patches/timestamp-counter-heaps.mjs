@@ -68,8 +68,8 @@ mtl_timestamp_counter_heap_count(mtl_counter_heap *heap)
       `   struct kk_query_pool *pool;`)
     .replace(
       `      if (!pdev->settings.gpu_capture_enabled) {
-         /* Timestamps are sampled into a Metal counter heap (one entry per query)
-          * and resolved into \`bo\` after the GPU writes them. */
+         /* Timestamps are sampled into a Metal counter heap (one entry per
+          * query) and resolved into \`bo\` after the GPU writes them. */
          pool->ts.heap = mtl_new_timestamp_counter_heap(dev->mtl_handle,
                                                         pool->vk.query_count);
          if (pool->ts.heap == NULL) {
@@ -96,8 +96,7 @@ mtl_timestamp_counter_heap_count(mtl_counter_heap *heap)
    if (pdev->settings.gpu_capture_enabled) {
       /* There is no counter heap because we are capturing. */
       libkk_write_u32(cmd, kk_grid_1d(1), true,
-                      kk_query_report_addr(dev, pool, query),
-                      0u);
+                      kk_query_report_addr(dev, pool, query), 0u);
 
       return;
    }

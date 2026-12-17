@@ -299,35 +299,8 @@ kk_cmd_bind_root_to_argument_table(`)
       'stageFlags & (VK_SHADER_STAGE_ALL_GRAPHICS | VK_SHADER_STAGE_TASK_BIT_EXT | VK_SHADER_STAGE_MESH_BIT_EXT)')
     .replace('   mtl_release(cmd->argument_table);',
       '   mtl_release(cmd->argument_table);\n   mtl_release(cmd->mesh_table);'));
-  kk('vulkan/kk_cmd_buffer.c', s => {
-    const wholePassBarrier = `      } else
-         if (!kk_whole_pass_attachment_barrier(pDependencyInfo))
-            mtl_barrier_after_encoder_stages(cmd->metal.render,
-               local ? MTL_STAGE_FRAGMENT : MTL_STAGE_VERTEX, MTL_STAGE_FRAGMENT);`;
-    // Preserve the attachment and framebuffer-local decisions of the shared
-    // render continuation path. Only nonlocal mesh barriers need more stages.
-    if (s.includes(wholePassBarrier))
-      return s.replace(wholePassBarrier,
-        `      } else if (!kk_whole_pass_attachment_barrier(pDependencyInfo)) {
-         bool mesh = cmd->state.gfx.shader &&
-            cmd->state.gfx.shader->info.stage == MESA_SHADER_MESH;
-         enum mtl_stages before = local ? MTL_STAGE_FRAGMENT : mesh
-            ? MTL_STAGE_OBJECTS | MTL_STAGE_MESH | MTL_STAGE_FRAGMENT : MTL_STAGE_VERTEX;
-         enum mtl_stages after = mesh && !local ? before : MTL_STAGE_FRAGMENT;
-         mtl_barrier_after_encoder_stages(cmd->metal.render, before, after);
-      }`);
-    return s.replace(`      } else
-         mtl_barrier_after_encoder_stages(cmd->metal.render, MTL_STAGE_VERTEX,
-                                          MTL_STAGE_FRAGMENT);`,
-      `      } else {
-         bool mesh = cmd->state.gfx.shader &&
-            cmd->state.gfx.shader->info.stage == MESA_SHADER_MESH;
-         enum mtl_stages before = mesh
-            ? MTL_STAGE_OBJECTS | MTL_STAGE_MESH | MTL_STAGE_FRAGMENT : MTL_STAGE_VERTEX;
-         enum mtl_stages after = mesh ? before : MTL_STAGE_FRAGMENT;
-         mtl_barrier_after_encoder_stages(cmd->metal.render, before, after);
-      }`);
-  });
+  // Intra-render-encoder barriers keep the dependency's own pre-raster source stages, including the object and
+  // mesh stages of mesh pipelines (upstream barrier rework).
   kk('vulkan/kk_cmd_meta.c', s => s
     .replace('   struct kk_shader *shaders[MESA_SHADER_STAGES];',
       '   struct kk_shader *shaders[MESA_ALL_SHADER_STAGES];\n   struct kk_shader *graphics_shader;\n   uint32_t push_size;')

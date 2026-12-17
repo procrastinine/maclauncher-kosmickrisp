@@ -65,11 +65,8 @@ export function apply({edit, edits}) {
     '      const bool local = kk_whole_pass_local_barrier(pDependencyInfo);\n' +
     '      if (kk_barrier_requires_encoder_split(cmd, pDependencyInfo) ||\n' +
     '          (cmd->state.gfx.render.samples > 1 && !local)) {');
-  change('vulkan/kk_cmd_buffer.c',
-    '         mtl_barrier_after_encoder_stages(cmd->metal.render, MTL_STAGE_VERTEX,\n                                          MTL_STAGE_FRAGMENT);',
-    '         if (!kk_whole_pass_attachment_barrier(pDependencyInfo))\n' +
-    '            mtl_barrier_after_encoder_stages(cmd->metal.render,\n' +
-    '               local ? MTL_STAGE_FRAGMENT : MTL_STAGE_VERTEX, MTL_STAGE_FRAGMENT);');
+  // Inside the encoder, the reworked barrier keeps only pre-raster source stages (Metal orders framebuffer-local
+  // fragment work itself), which also covers attachment-only and framebuffer-local dependencies.
   edit('src/kosmickrisp/vulkan/kk_cmd_buffer.c', s => s + '\n#include "kk_whole_pass.h"\n');
   const locations = '   const VkRenderingAttachmentLocationInfoKHR ral_info = {\n' +
     '      .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_LOCATION_INFO_KHR,\n' +

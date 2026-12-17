@@ -321,13 +321,13 @@ mtl_vrs_prepare_mesh_job(mtl_render_encoder *encoder, const struct mtl_vrs_pipel
       return false;
    /* This owned explicit intra-pass dependency orders device storage before
     * reuse. It does not replace or weaken ordinary driver barriers. */
-   mtl_barrier_after_encoder_stages(encoder, MTL_STAGE_MESH | MTL_STAGE_FRAGMENT, MTL_STAGE_VERTEX);
+   mtl_barrier_after_encoder_stages(encoder, MTL_STAGE_MESH | MTL_STAGE_FRAGMENT, MTL_STAGE_VERTEX, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    mtl_set_address(table, parameters, KK_ARGUMENT_PER_DRAW);
    id<MTL4RenderCommandEncoder> e = (id<MTL4RenderCommandEncoder>)encoder;
    [e setArgumentTable:(id<MTL4ArgumentTable>)table atStages:MTLRenderStageVertex];
    [e setRenderPipelineState:p->prepare];
    [e drawPrimitives:MTLPrimitiveTypePoint vertexStart:0 vertexCount:pixels];
-   mtl_barrier_after_encoder_stages(encoder, MTL_STAGE_VERTEX, MTL_STAGE_MESH | MTL_STAGE_FRAGMENT);
+   mtl_barrier_after_encoder_stages(encoder, MTL_STAGE_VERTEX, MTL_STAGE_MESH | MTL_STAGE_FRAGMENT, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    mtl_set_address(table, context, KK_ARGUMENT_PER_DRAW);
    return true;
 }

@@ -415,8 +415,8 @@ kk_mesh_pass_execute(VkCommandBuffer handle, void *data)
    if (!initial_parameters) goto fail;
    /* This also covers explicit legacy external dependencies: the prelude
     * reads after all preceding producers, before the first render encoder. */
-   KK_CMD_BARRIER(cmd,mtl_barrier_after_encoder_stages_with_options,cs_get_compute(cmd),
-      MTL_STAGE_ALL,MTL_STAGE_DISPATCH,MTL_VISIBILITY_RESOURCE_ALIAS);
+   KK_CMD_BARRIER(cmd,mtl_barrier_after_encoder_stages,cs_get_compute(cmd),
+      MTL_STAGE_ALL,MTL_STAGE_DISPATCH,MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
    libkk_mesh_snapshot_batch(cmd,kk_grid_1d(first),true,initial_parameters,p->inputs.gpu,first);
    result=kk_interlock_split(cmd,p,kk_mesh_pass_encode,kk_mesh_pass_finish);
    if (result==VK_SUCCESS) return;

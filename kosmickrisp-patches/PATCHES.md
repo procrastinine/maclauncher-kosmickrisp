@@ -43,7 +43,6 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 | [publish-lazily-built-polygon-pipelines-with-acquire-ordering](publish-lazily-built-polygon-pipelines-with-acquire-ordering.mjs) | correction | Publish lazily built polygon pipelines with acquire ordering | modifying |
 | [report-failed-pipeline-builds-with-results-their-calls](report-failed-pipeline-builds-with-results-their-calls.mjs) | correction | Report failed pipeline builds with results their calls allow | modifying |
 | [fail-recordings-that-reach-a-missing-compute-pipeline](fail-recordings-that-reach-a-missing-compute-pipeline.mjs) | correction | Fail recordings that reach a missing compute pipeline | modifying |
-| [order-copies-and-dispatches-behind-partial-area-pass](order-copies-and-dispatches-behind-partial-area-pass.mjs) | correction | Order copies and dispatches behind partial-area pass stores | modifying |
 | [compile-heap-and-device-address-residency-guards-lazily](compile-heap-and-device-address-residency-guards-lazily.mjs) | correction | Compile heap and device-address residency guards lazily | modifying |
 | [give-mesh-point-mode-points-their-triangle-s](give-mesh-point-mode-points-their-triangle-s.mjs) | correction | Give Mesh point-mode points their triangle's facing | modifying |
 | [report-encoders-without-draws-or-dispatches-as-zero](report-encoders-without-draws-or-dispatches-as-zero.mjs) | correction | Report encoders without draws or dispatches as zero-work spans | modifying |
@@ -59,8 +58,6 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 | [draw-default-mode-lines-one-sub-pixel-step](draw-default-mode-lines-one-sub-pixel-step.mjs) | correction | Draw default-mode lines one sub-pixel step lower | modifying |
 | [record-creation-flags-and-feedback-in-pipeline-creation](record-creation-flags-and-feedback-in-pipeline-creation.mjs) | correction | Record creation flags and feedback in pipeline creation records | modifying |
 | [defer-builds-of-compute-shaders-restored-by-cache](defer-builds-of-compute-shaders-restored-by-cache.mjs) | correction | Defer builds of compute shaders restored by cache-only creation | modifying |
-| [order-partial-area-render-passes-behind-earlier-passes](order-partial-area-render-passes-behind-earlier-passes.mjs) | correction | Order partial-area render passes behind earlier passes | modifying |
-| [order-meta-render-passes-that-load-earlier-meta](order-meta-render-passes-that-load-earlier-meta.mjs) | correction | Order meta render passes that load earlier meta stores | modifying |
 | [sample-the-clamp-to-0-border-plane-of](sample-the-clamp-to-0-border-plane-of.mjs) | correction | Sample the clamp-to-0 border plane of heap samplers | modifying |
 | [draw-mesh-points-of-size-1-without-a](draw-mesh-points-of-size-1-without-a.mjs) | correction | Draw Mesh points of size 1 without a point size write | modifying |
 | [honor-static-last-vertex-provoking-for-mesh-lines](honor-static-last-vertex-provoking-for-mesh-lines.mjs) | correction | Honor static last-vertex provoking for Mesh lines | modifying |
@@ -445,7 +442,6 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 | [reduce-unused-attachment-and-retained-vrs-pipeline-costs](reduce-unused-attachment-and-retained-vrs-pipeline-costs.mjs) | correction | Reduce unused attachment and retained VRS pipeline costs | modifying |
 | [omit-unnecessary-raw-view-work](omit-unnecessary-raw-view-work.mjs) | correction | Omit unnecessary raw view work | modifying |
 | [initialize-matrix-coordinates-only-for-fp8-pipeline-use](initialize-matrix-coordinates-only-for-fp8-pipeline-use.mjs) | correction | Initialize matrix coordinates only for FP8 pipeline use | modifying |
-| [order-timestamp-reset-after-already-encoded-counter-resolves](order-timestamp-reset-after-already-encoded-counter-resolves.mjs) | correction | The pending resolve list can be empty before its standalone BLIT finishes. Use the existing native BLIT-to-DISPATCH consumer before timestamp query zeroing when a prior BLIT is possible; keep non-timestamp and first-reset paths unchanged. | modifying |
 | [compile-geometry-report-helpers-and-counters-only-for](compile-geometry-report-helpers-and-counters-only-for.mjs) | correction | Compile geometry report helpers only for their consumers; reserve GS report counters only for actual consumers; use the keyed pipeline report eligibility in GS compilation. | modifying |
 | [specialize-sparse-setup-lookup-and-compiler-work](specialize-sparse-setup-lookup-and-compiler-work.mjs) | correction | Specialize sparse setup, lookup and compiler work | modifying |
 | [defer-software-sampler-lod-and-the-implicit-pipeline](defer-software-sampler-lod-and-the-implicit-pipeline.mjs) | correction | Defer software sampler LOD until emulation is selected; initialize the implicit pipeline cache on first use. | modifying |
