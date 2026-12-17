@@ -638,6 +638,7 @@ const modules = [
   './include-the-render-area-offset-in-attachmentless-targets.mjs',
   './trim-finished-msl-source-buffers.mjs',
   './reject-graphics-pipelines-with-non-renderable-color-formats.mjs',
+  './ignore-emulated-depth-bounds-for-cull-only-applications.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));

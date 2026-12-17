@@ -4,6 +4,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [ignore-emulated-depth-bounds-for-cull-only-applications](ignore-emulated-depth-bounds-for-cull-only-applications.mjs) | correction | Ignore emulated depth bounds for applications that use the test only to cull | modifying |
 | [accumulate-visibility-results-across-render-encoders](accumulate-visibility-results-across-render-encoders.mjs) | correction | Accumulate visibility results across render encoders | modifying |
 | [pass-only-complete-indices-in-metal-draw-ranges](pass-only-complete-indices-in-metal-draw-ranges.mjs) | correction | Pass only complete indices in Metal draw ranges | modifying |
 | [include-the-render-area-offset-in-attachmentless-targets](include-the-render-area-offset-in-attachmentless-targets.mjs) | correction | Include the render-area offset in attachmentless render targets | modifying |

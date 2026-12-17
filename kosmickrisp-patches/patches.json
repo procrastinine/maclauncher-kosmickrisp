@@ -30386,6 +30386,51 @@
         "gpuFixtures": [],
         "ctsGroups": []
       }
+    },
+    "ignore-emulated-depth-bounds-for-cull-only-applications": {
+      "id": "ignore-emulated-depth-bounds-for-cull-only-applications",
+      "kind": "correction",
+      "title": "Ignore emulated depth bounds for applications that use the test only to cull",
+      "module": "ignore-emulated-depth-bounds-for-cull-only-applications.mjs",
+      "extensions": [],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Vulkan pipelines",
+        "Vulkan command recording",
+        "DXVK",
+        "vkd3d-proton"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_depth_bounds.h",
+        "src/kosmickrisp/vulkan/kk_physical_device.c"
+      ],
+      "functions": [
+        "kk_depth_bounds_ignored",
+        "kk_depth_bounds_emulated",
+        "kk_depth_bounds_selected",
+        "kk_enumerate_physical_devices"
+      ],
+      "dependencies": [
+        "implement-stored-depth-bounds-transaction-routing"
+      ],
+      "behavior": {
+        "classification": "correction",
+        "existingPaths": [
+          "emulated depth bounds test on Apple7 to Apple9"
+        ],
+        "description": "Applications selected by the kk_fake_depth_bounds drirc option (idTech) use the depth bounds test only to cull work. Every emulation mode reports depthBounds to them, and on Apple7 to Apple9 they draw without the emulated depth bounds transaction, matching upstream's treatment of the test for them. Apple10 keeps the native test; other applications keep the emulated test and its emulation-mode selection."
+      },
+      "upstream": {
+        "mergeRequests": [],
+        "retirementConditions": [
+          "Upstream emulates the depth bounds test on families without native support and defines how the kk_fake_depth_bounds applications use it."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
     }
   }
 }
