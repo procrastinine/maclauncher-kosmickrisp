@@ -35,7 +35,7 @@ The driver emulates Vulkan capabilities that Metal does not provide directly, us
 - `performance`, the default: each entry takes the default selected for the running Apple GPU family. Native paths and bounded compatibility work are on, while software ray tracing, 64-bit floating point, fragment shading rates and the other costly emulations need explicit selection.
 - `conformance`: every entry is on, including ray tracing.
 
-For example, vkd3d-proton reports shader model 6.2 and later only when both 32-bit denormal controls are reported, so `denorm_preserve` and `denorm_flush` stay on in performance mode. Of the 46 entries, 36 are on in performance mode on every Apple GPU family. The others are ray tracing, opacity micromaps, hit objects, 64-bit floating point, fragment shading rates, multisampled storage images, the FLOAT and FORCE_UNORM depth bias representations, depth bounds before Apple10, and precise compute timestamps (`precise_timestamps`), which make each timestamp written in a compute encoder wait for the encoder's earlier dispatches and record its own time.
+For example, vkd3d-proton reports shader model 6.2 and later only when both 32-bit denormal controls are reported, so `denorm_preserve` and `denorm_flush` stay on in performance mode. Of the 46 entries, 35 are on in performance mode on every Apple GPU family. The others are ray tracing, opacity micromaps, hit objects, 64-bit floating point, fragment shading rates, multisampled storage images, descriptor heaps, the FLOAT and FORCE_UNORM depth bias representations, depth bounds before Apple10, and precise compute timestamps (`precise_timestamps`), which make each timestamp written in a compute encoder wait for the encoder's earlier dispatches and record its own time.
 
 The value is a comma-separated list of tokens, applied from left to right:
 
@@ -93,7 +93,7 @@ Compared with upstream KosmicKrisp at the same Mesa commit, this build adds the 
 
 **Resources and memory**
 - Sparse binding and sparse residency for buffers and 2D and 3D images, on Metal devices with placement sparse resources, including 2D storage images and block-texel views of compressed 2D images
-- Descriptor heaps, device-generated commands and device address commands
+- Descriptor heaps\*, device-generated commands and device address commands
 - Multisampled storage images\*, and multisampled rendering to single-sampled images
 - Dynamic rendering with unused attachments, sliced views of 3D images and non-seamless cube maps
 - Image compression control, image alignment control and custom border colors

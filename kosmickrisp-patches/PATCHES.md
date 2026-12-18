@@ -4,6 +4,7 @@ MacLauncher KosmicKrisp applies the following source adaptations to the Mesa rev
 
 | Module | Kind | Behavior | Existing paths |
 | --- | --- | --- | --- |
+| [leave-descriptor-heaps-off-in-performance-mode](leave-descriptor-heaps-off-in-performance-mode.mjs) | correction | Leave descriptor heaps off in performance mode | modifying |
 | [present-hdr10-and-hlg-swapchains-with-extended-dynamic-range](present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs) | correction | Present HDR10 and HLG swapchains with extended dynamic range | modifying |
 | [keep-the-line-sub-pixel-step-to-mesh-pipelines](keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs) | correction | Keep the line sub-pixel step to mesh pipelines | modifying |
 | [keep-geometry-mesh-varyings-within-the-metal-mesh-limit](keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs) | correction | Keep geometry mesh varyings within the Metal mesh limit | modifying |

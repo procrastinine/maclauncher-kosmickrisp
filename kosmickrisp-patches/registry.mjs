@@ -647,6 +647,7 @@ const modules = [
   './keep-geometry-mesh-varyings-within-the-metal-mesh-limit.mjs',
   './keep-the-line-sub-pixel-step-to-mesh-pipelines.mjs',
   './present-hdr10-and-hlg-swapchains-with-extended-dynamic-range.mjs',
+  './leave-descriptor-heaps-off-in-performance-mode.mjs',
 ];
 
 export const patches = await Promise.all(modules.map(file => import(file)));

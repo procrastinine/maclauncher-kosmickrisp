@@ -30772,6 +30772,48 @@
         "gpuFixtures": [],
         "ctsGroups": []
       }
+    },
+    "leave-descriptor-heaps-off-in-performance-mode": {
+      "id": "leave-descriptor-heaps-off-in-performance-mode",
+      "kind": "correction",
+      "title": "Leave descriptor heaps off in performance mode",
+      "module": "leave-descriptor-heaps-off-in-performance-mode.mjs",
+      "extensions": [
+        "VK_EXT_descriptor_heap"
+      ],
+      "featureBits": {},
+      "properties": {},
+      "consumers": [
+        "Driver documentation",
+        "vkd3d-proton",
+        "DXVK"
+      ],
+      "files": [
+        "src/kosmickrisp/vulkan/kk_emulation.json",
+        "docs/drivers/kosmickrisp/emulation.rst",
+        "docs/drivers/kosmickrisp/emulation-performance-families.rst",
+        "docs/drivers/kosmickrisp/features.rst",
+        "docs/drivers/kosmickrisp.rst"
+      ],
+      "functions": [],
+      "dependencies": [],
+      "behavior": {
+        "classification": "modifying",
+        "existingPaths": [
+          "performance-mode capability selection on Apple7-11",
+          "Driver documentation"
+        ],
+        "description": "Turn the descriptor_heap emulation entry off by default on every Apple family. Heap typed buffer descriptors hold an address and a format, so a typed buffer access whose shader does not declare the format includes the conversion of every candidate format; vkd3d-proton 3.2 uses descriptor heaps by default when the extension is reported, which enlarges its Direct3D 12 shaders and lengthens their first compilation. Conventional descriptor binding keeps DXVK and vkd3d-proton device creation, shader model and feature level. KK_EMULATION=performance,+descriptor_heap or conformance reports the extension. Command recording keeps deferring only command buffers that bind heaps or push data. Update the emulation registry, the generated references, the feature table and the performance-mode description."
+      },
+      "upstream": {
+        "retirementConditions": [
+          "Heap typed buffer accesses whose shader does not declare the format no longer carry the conversion of every candidate format."
+        ]
+      },
+      "verification": {
+        "gpuFixtures": [],
+        "ctsGroups": []
+      }
     }
   }
 }
